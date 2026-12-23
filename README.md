@@ -195,6 +195,11 @@ uv pip install --python .venv-chronos/Scripts/python.exe -e . -r src/tsfm_lab/mo
 
 # 5. 평가와 결과 표
 uv run python -m tsfm_lab.experiments.evaluate
+
+# 6. 결과 그림 (5번이 만든 지표 파일만 읽음)
+uv run python -m tsfm_lab.experiments.plot_results
+# 예측 예시 그림 (3, 4번이 만든 예측값이 필요)
+uv run python -m tsfm_lab.experiments.plot
 ```
 
 - 3번은 `naive`, `auto_ets`, `auto_theta`, `auto_arima`에도 반복합니다. AutoTheta와 AutoARIMA는 CPU에서 각각 한 시간 이상 걸립니다.
@@ -239,7 +244,27 @@ uv run python -m tsfm_lab.experiments.evaluate
 - 평가 대상은 표본입니다(Bitbrains는 데이터셋마다 시계열 100개, BOOMLET은 항목마다 변수 4개). 공개 순위표의 값과 직접 비교할 수 없습니다.
 - 모델 크기가 서로 다릅니다(81만 ~ 2억 3,100만 파라미터). 같은 크기끼리의 비교가 아닙니다.
 
-데이터셋별 값과 실행 시간은 [outputs/reports/results.md](outputs/reports/results.md), 원본 수치는 `outputs/metrics/`, 예측 예시 그림은 [outputs/figures/forecast_examples.png](outputs/figures/forecast_examples.png)에 있습니다.
+### 전체 점수
+
+![방법별 상대 MASE와 상대 WQL 막대 그림](outputs/figures/overall_scores.png)
+
+### 데이터셋별 점수
+
+칸의 색은 1(Seasonal Naive와 같음)을 회색으로 두고, 더 정확하면 파랑, 덜 정확하면 빨강입니다. 색의 범위는 0.5에서 2까지이고, 범위 밖의 값은 끝 색으로 칠합니다.
+
+![방법과 데이터셋별 상대 점수 표 그림](outputs/figures/dataset_scores.png)
+
+### 결과 파일
+
+| 파일 | 내용 | 만드는 명령 |
+|---|---|---|
+| [outputs/reports/results.md](outputs/reports/results.md) | 데이터셋별 표와 실행 시간 | `evaluate` |
+| [outputs/metrics/overall.csv](outputs/metrics/overall.csv) | 방법별 전체 점수 | `evaluate` |
+| [outputs/metrics/datasets.csv](outputs/metrics/datasets.csv) | 방법 × 데이터셋 점수 | `evaluate` |
+| [outputs/metrics/tasks.csv](outputs/metrics/tasks.csv) | 방법 × 과제의 MASE, WQL 원값 | `evaluate` |
+| [outputs/figures/overall_scores.png](outputs/figures/overall_scores.png) | 전체 점수 막대 그림 | `plot_results` |
+| [outputs/figures/dataset_scores.png](outputs/figures/dataset_scores.png) | 데이터셋별 점수 표 그림 | `plot_results` |
+| [outputs/figures/forecast_examples.png](outputs/figures/forecast_examples.png) | 데이터셋마다 평가 구간 하나의 실제 값과 예측 | `plot` |
 
 ## 모델 추가하기
 

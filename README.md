@@ -208,6 +208,8 @@ uv run python -m tsfm_lab.experiments.evaluate
 uv run python -m tsfm_lab.experiments.plot_results
 # 예측 예시 그림 (3, 4번이 만든 예측값이 필요)
 uv run python -m tsfm_lab.experiments.plot
+# 방법 × 데이터셋마다 실제 값과 예측값을 그린 그림 (예측값이 필요)
+uv run python -m tsfm_lab.experiments.plot_forecasts
 ```
 
 - 3번은 `naive`, `auto_ets`, `auto_theta`, `auto_arima`에도 반복합니다. AutoTheta와 AutoARIMA는 CPU에서 각각 한 시간 이상 걸립니다.
@@ -264,6 +266,33 @@ uv run python -m tsfm_lab.experiments.plot
 
 ![방법과 데이터셋별 상대 점수 표 그림](outputs/figures/dataset_scores.png)
 
+### 방법별 예측 그림
+
+방법 10종과 데이터셋 7종의 조합마다 그림이 하나씩 있습니다. 위치는 `outputs/figures/forecasts/<방법>/<데이터셋>.png`입니다. 같은 데이터셋이면 어느 방법의 그림이든 같은 구간 여섯 개를 같은 세로축으로 그리므로, 두 그림을 나란히 놓고 같은 자리의 칸끼리 비교할 수 있습니다.
+
+| 방법 | 그림 |
+|---|---|
+| Seasonal Naive | [seasonal_naive/](outputs/figures/forecasts/seasonal_naive/) |
+| Naive | [naive/](outputs/figures/forecasts/naive/) |
+| AutoETS | [auto_ets/](outputs/figures/forecasts/auto_ets/) |
+| AutoTheta | [auto_theta/](outputs/figures/forecasts/auto_theta/) |
+| AutoARIMA | [auto_arima/](outputs/figures/forecasts/auto_arima/) |
+| Chronos-Bolt | [chronos/](outputs/figures/forecasts/chronos/) |
+| TimesFM 2.5 | [timesfm/](outputs/figures/forecasts/timesfm/) |
+| Moirai 1.1-R | [moirai/](outputs/figures/forecasts/moirai/) |
+| TTM r2 | [ttm/](outputs/figures/forecasts/ttm/) |
+| Toto 1.0 | [toto/](outputs/figures/forecasts/toto/) |
+
+예시로 Toto 1.0이 `bizitobs_service`를 예측한 그림입니다. 회색이 과거, 검정이 실제 값, 파랑이 예측 중앙값, 연한 파랑이 80% 구간입니다.
+
+![Toto 1.0의 bizitobs_service 예측 그림](outputs/figures/forecasts/toto/bizitobs_service.png)
+
+그림을 읽을 때 알아 둘 점입니다.
+
+- 예측 중앙값은 실제 값보다 매끄럽습니다. 중앙값은 "가장 그럴 법한 값"이어서, 언제 일어날지 알 수 없는 급등이나 수준 변화를 따라가지 않습니다. 이런 변화는 80% 구간의 폭으로 나타납니다.
+- 칸에 적힌 MASE는 그 구간 하나의 값입니다. 데이터셋 전체 점수는 모든 구간의 평균이어서, 크게 틀린 소수 구간의 영향을 많이 받습니다.
+- 값이 전혀 변하지 않는 구간은 그림에서 뺐습니다.
+
 ### 결과 파일
 
 | 파일 | 내용 | 만드는 명령 |
@@ -276,6 +305,7 @@ uv run python -m tsfm_lab.experiments.plot
 | [outputs/figures/overall_scores.png](outputs/figures/overall_scores.png) | 전체 점수 막대 그림 | `plot_results` |
 | [outputs/figures/dataset_scores.png](outputs/figures/dataset_scores.png) | 데이터셋별 점수 표 그림 | `plot_results` |
 | [outputs/figures/forecast_examples.png](outputs/figures/forecast_examples.png) | 데이터셋마다 평가 구간 하나의 실제 값과 예측 | `plot` |
+| [outputs/figures/forecasts/](outputs/figures/forecasts/) | 방법 × 데이터셋마다 그림 하나. 평가 구간 여섯 개의 실제 값, 예측, 80% 구간, 구간별 MASE | `plot_forecasts` |
 
 ## 모델 추가하기
 

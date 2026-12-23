@@ -1,0 +1,10 @@
+model,rel_mase,rel_wql,kind,weights,probabilistic,windows,seconds,ms_per_window
+seasonal_naive,1,1,baseline,,True,4290,0.2,0
+naive,0.961843,0.78329,baseline,,True,4290,0.2,0
+auto_ets,1.04695,15410,baseline,,True,4290,526.9,122.8
+auto_theta,0.632652,0.501031,baseline,,True,4290,8490,1979
+auto_arima,0.925332,0.665441,baseline,,True,4290,20609.4,4804
+chronos,0.709305,0.485355,tsfm,amazon/chronos-bolt-small,True,4290,33.5,7.8
+timesfm,0.676226,0.419732,tsfm,google/timesfm-2.5-200m-pytorch,True,4290,726,169.2
+moirai,0.859756,0.578232,tsfm,Salesforce/moirai-1.1-R-small,True,4290,301.7,70.3
+ttm,0.909222,,tsfm,ibm-granite/granite-timeseries-ttm-r2,False,4290,3.7,0.9

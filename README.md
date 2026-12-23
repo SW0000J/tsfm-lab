@@ -2,13 +2,15 @@
 
 Time-Series Foundation Model(TSFM, 시계열 파운데이션 모델)을 하나씩 읽고 돌려 보면서, 같은 조건에서 예측 성능을 비교하는 공부용 저장소입니다.
 
-> **지금은 뼈대만 있습니다.** 디렉토리 구조, 개발 규칙, 문서 틀까지 만들었고 모델 코드와 실험 결과는 아직 없습니다. 진행 상황은 [진행 순서](#진행-순서)에 표시합니다.
+> **1단계 결과가 있습니다.** 클라우드 관측 데이터 7종에서 TSFM 4종과 베이스라인 5종을 CPU로 돌려 비교했습니다. 모델별 구조 해설은 각 모델 디렉토리의 README에 있습니다. 진행 상황은 [진행 순서](#진행-순서)에 표시합니다.
 
 | 하려는 일 | 볼 곳 |
 |---|---|
 | 이 저장소가 무엇을 하는지 | [목표](#목표), [대상 모델](#대상-모델) |
 | 모델 하나의 구조를 이해 | `src/tsfm_lab/models/<모델>/README.md` |
-| 비교 실험의 조건 | [평가 규약](#평가-규약) |
+| 비교 결과 | [결과](#결과), [outputs/reports/results.md](outputs/reports/results.md) |
+| 실험을 직접 돌리기 | [실행 방법](#실행-방법) |
+| 비교 실험의 조건 | [평가 데이터](#평가-데이터), [평가 규약](#평가-규약) |
 | 폴더가 어떻게 나뉘어 있는지 | [디렉토리](#디렉토리) |
 | 모델을 새로 추가 | [모델 추가하기](#모델-추가하기), [docs/model-readme-template.md](docs/model-readme-template.md) |
 | 커밋, 브랜치, PR 규칙 | [CONTRIBUTING.md](CONTRIBUTING.md) |
@@ -40,47 +42,82 @@ Time-Series Foundation Model(TSFM, 시계열 파운데이션 모델)을 하나�
 
 ## 대상 모델
 
-설계가 서로 다른 네 모델부터 시작합니다. 아래 표는 논문을 기준으로 한 요약이며, 모델별 README를 쓰면서 확인하고 고칩니다.
+설계가 서로 다른 네 모델을 다룹니다. GPU 없이 CPU로 돌리므로 모델마다 작은 가중치를 골랐습니다.
 
-| 모델 | 기관 | 설계 특징 | 논문 | README |
-|---|---|---|---|---|
-| Chronos | Amazon | 값을 크기 조정하고 구간으로 나눠 토큰으로 바꾼 뒤 언어 모델 구조(T5)로 다음 토큰을 예측 | [arXiv:2403.07815](https://arxiv.org/abs/2403.07815) | [chronos](src/tsfm_lab/models/chronos/README.md) |
-| TimesFM | Google | 패치를 입력으로 받는 디코더 전용(decoder-only) 트랜스포머 | [arXiv:2310.10688](https://arxiv.org/abs/2310.10688) | [timesfm](src/tsfm_lab/models/timesfm/README.md) |
-| Moirai | Salesforce | 가려 둔 미래 구간을 채우는 인코더. 변수 개수와 주기가 달라도 한 모델로 처리 | [arXiv:2402.02592](https://arxiv.org/abs/2402.02592) | [moirai](src/tsfm_lab/models/moirai/README.md) |
-| TTM | IBM | 트랜스포머가 아닌 MLP 기반의 소형 모델(Tiny Time Mixers) | [arXiv:2401.03955](https://arxiv.org/abs/2401.03955) | [ttm](src/tsfm_lab/models/ttm/README.md) |
+| 모델 | 기관 | 사용한 가중치 | 파라미터 수 | 출력 | README |
+|---|---|---|---|---|---|
+| Chronos | Amazon | `amazon/chronos-bolt-small` | 약 4,770만 | 분위수 | [chronos](src/tsfm_lab/models/chronos/README.md) |
+| TimesFM | Google | `google/timesfm-2.5-200m-pytorch` | 약 2억 3,100만 | 분위수 | [timesfm](src/tsfm_lab/models/timesfm/README.md) |
+| Moirai | Salesforce | `Salesforce/moirai-1.1-R-small` | 약 1,380만 | 표본 | [moirai](src/tsfm_lab/models/moirai/README.md) |
+| TTM | IBM | `ibm-granite/granite-timeseries-ttm-r2` | 약 81만 | 점 예측 | [ttm](src/tsfm_lab/models/ttm/README.md) |
 
-네 모델은 "입력을 무엇으로 바꾸는가(토큰, 패치)"와 "어떤 구조로 예측하는가(인코더-디코더, 디코더 전용, 인코더, MLP)"가 서로 달라, 차례로 읽으면 TSFM의 주요 설계 선택을 한 번씩 보게 됩니다.
+아래는 논문을 기준으로 한 설계 요약이며, 모델별 README를 쓰면서 확인하고 고칩니다.
 
-TimeGPT처럼 가중치를 공개하지 않고 API로만 쓰는 모델은 다루지 않습니다. 이후 후보는 Lag-Llama, TiRex, Toto, Sundial, MOMENT입니다.
+| 모델 | 설계 특징 | 논문 |
+|---|---|---|
+| Chronos | 값을 크기 조정하고 구간으로 나눠 토큰으로 바꾼 뒤 언어 모델 구조(T5)로 다음 토큰을 예측. 사용한 Chronos-Bolt는 패치를 받아 분위수를 한 번에 내는 후속 구조 | [arXiv:2403.07815](https://arxiv.org/abs/2403.07815) |
+| TimesFM | 패치를 입력으로 받는 디코더 전용(decoder-only) 트랜스포머 | [arXiv:2310.10688](https://arxiv.org/abs/2310.10688) |
+| Moirai | 가려 둔 미래 구간을 채우는 인코더. 변수 개수와 주기가 달라도 한 모델로 처리 | [arXiv:2402.02592](https://arxiv.org/abs/2402.02592) |
+| TTM | 트랜스포머가 아닌 MLP 기반의 소형 모델(Tiny Time Mixers) | [arXiv:2401.03955](https://arxiv.org/abs/2401.03955) |
+
+Moirai의 가중치는 비상업 라이선스(CC-BY-NC-4.0)이고 나머지는 Apache-2.0입니다. TimeGPT처럼 가중치를 공개하지 않고 API로만 쓰는 모델은 다루지 않습니다. 이후 후보는 Toto, Lag-Llama, TiRex, Sundial, MOMENT입니다.
 
 ### 베이스라인
 
 | 방법 | 하는 일 | 적합 필요 |
 |---|---|---|
 | Seasonal Naive | 한 주기 전의 값을 그대로 예측값으로 사용 | 없음 |
-| AutoETS | 수준, 추세, 계절 성분을 지수평활로 추정. 성분 조합을 자동 선택 | 시계열마다 |
-| AutoARIMA | 차분과 자기회귀, 이동평균 차수를 자동 선택 | 시계열마다 |
+| Naive | 마지막 값을 그대로 예측값으로 사용 | 없음 |
+| AutoETS | 수준, 추세, 계절 성분을 지수평활로 추정. 성분 조합을 자동 선택 | 구간마다 |
+| AutoTheta | 계절 성분을 떼어 낸 뒤 Theta 방법으로 예측 | 구간마다 |
+| AutoARIMA | 차분과 자기회귀, 이동평균 차수를 자동 선택 | 구간마다 |
 
 Seasonal Naive는 모든 지표의 기준입니다. 다른 방법의 점수는 Seasonal Naive 대비 상대 점수로 바꿔 비교합니다.
 
+통계 방법에는 제약이 두 가지 있습니다. AutoETS는 주기가 24를 넘으면 계절 성분을 다루지 못합니다. AutoARIMA는 주기가 긴 계절 모형을 CPU로 적합하면 구간 하나에 몇 분씩 걸려, 주기가 24를 넘으면 비계절로 적합합니다. 이 저장소의 데이터는 대부분 주기가 288(5분 간격의 하루) 이상이라 두 방법은 사실상 비계절 모형입니다.
+
+## 평가 데이터
+
+클라우드와 IT 운영에서 나온 관측 지표만 씁니다. 다변량 시계열은 변수마다 단변량 시계열로 나눕니다.
+
+| 데이터셋 | 내용 | 간격 | 평가한 시계열 | 평가 구간 | 출처 |
+|---|---|---|---|---|---|
+| huawei_requests | Huawei Cloud 서버리스 함수 요청 수, 데이터센터 4곳 | 5분 | 50 | 500 | [sir-lab/time-series-fm-dataset](https://github.com/sir-lab/time-series-fm-dataset) |
+| bitbrains_fast_storage | Bitbrains VM 자원 사용량 | 5분 | 100 (2,500 중 추출) | 1,000 | [GIFT-Eval](https://huggingface.co/datasets/Salesforce/GiftEval) |
+| bitbrains_rnd | Bitbrains VM 자원 사용량 | 5분 | 100 (1,000 중 추출) | 1,000 | GIFT-Eval |
+| bizitobs_l2c | BizITObs 업무 지표와 IT 지표 | 5분 | 7 | 70 | GIFT-Eval |
+| bizitobs_service | BizITObs 서비스 관측 지표 | 10초 | 42 | 420 | GIFT-Eval |
+| bizitobs_application | BizITObs 애플리케이션 관측 지표 | 10초 | 2 | 20 | GIFT-Eval |
+| boomlet | Datadog 관측 지표 벤치마크 BOOM의 부분집합, 묶음 32개 | 10초~1시간 | 128 (묶음마다 변수 4개 추출) | 1,280 | [Datadog/BOOM](https://huggingface.co/datasets/Datadog/BOOM) |
+
+합계는 시계열 429개, 평가 구간 4,290개입니다. 데이터는 `data/`에 내려받고 저장소에 올리지 않습니다.
+
+Alibaba 2018, Google Borg 2011, Azure 2017 트레이스는 쓰지 않습니다. 사전학습 데이터 모음인 LOTSA와 GiftEvalPretrain에 들어 있어, 이 모음으로 학습한 모델에는 제로샷 평가가 되지 않습니다.
+
 ## 평가 규약
 
-모든 모델과 베이스라인에 똑같이 적용합니다. 값은 `configs/`의 설정 파일에 적고, 코드에 직접 쓰지 않습니다.
+모든 모델과 베이스라인에 똑같이 적용합니다. 값은 [configs/experiment.yaml](configs/experiment.yaml)과 [configs/datasets.yaml](configs/datasets.yaml)에 적고, 코드에 직접 쓰지 않습니다.
 
-| 항목 | 정하는 것 |
+| 항목 | 값 |
 |---|---|
-| 데이터셋 | 주기와 분야가 다른 공개 데이터셋 5~8개로 시작 |
-| 입력 길이와 예측 길이 | 데이터셋의 주기마다 고정 |
-| 평가 방식 | 시계열의 끝부분에서 롤링 윈도우 |
-| 점 예측 지표 | MASE |
-| 확률 예측 지표 | WQL (분위수 0.1~0.9) |
-| 집계 | Seasonal Naive 대비 상대 점수를 데이터셋별로 구해 기하평균 |
-| 함께 기록 | 추론 시간, 파라미터 수, 실행 환경 |
+| 예측 길이 | 주기의 단위별 고정: 초 단위 60, 분·시간 단위 48 |
+| 입력 길이 | TSFM은 512, 통계 베이스라인은 2,048 |
+| 평가 구간 | 시계열 끝 10%에서 겹치지 않는 롤링 윈도우, 시계열마다 최대 10개 |
+| 한 주기의 길이 | 초 단위는 1시간, 분·시간 단위는 하루. 5분 간격이면 288, 10초 간격이면 360 |
+| 결측값 | 입력은 직전 값으로 채움. 정답의 결측 시점은 지표에서 제외 |
+| 점 예측 지표 | MASE (중앙값 예측 기준). 분모는 예측 시작 전 전체 과거의 Seasonal Naive 오차 |
+| 확률 예측 지표 | WQL (분위수 0.1~0.9, 9개) |
+| 집계 | 과제별로 Seasonal Naive 대비 상대 점수를 구해, 데이터셋 안에서 기하평균하고 다시 데이터셋 사이에서 기하평균 |
+| 함께 기록 | 추론 시간, 가중치 이름, 패키지 버전, 시드 |
 
-지켜야 할 조건이 두 가지 있습니다.
+과제는 점수를 따로 내는 단위입니다. 보통 데이터셋 하나가 과제 하나이고, huawei_requests는 데이터센터마다, boomlet은 묶음마다 과제를 나눕니다. 묶음마다 주기와 값의 크기가 달라 한데 섞으면 값이 큰 묶음이 WQL을 좌우하기 때문입니다.
 
-- **사전학습 데이터와의 중복**: 평가 데이터셋이 모델의 사전학습 데이터에 들어 있으면 제로샷 비교가 아닙니다. 모델별 README에 사전학습 데이터를 적고, 결과 표에 중복 여부를 표시합니다.
-- **같은 입력**: 모델마다 받을 수 있는 최대 입력 길이가 다릅니다. 입력 길이를 모델에 맞춰 바꾼 경우 결과 표에 적습니다.
+알아 둘 조건이 네 가지 있습니다.
+
+- **입력 길이 512의 한계**: 5분 간격에서 512개는 이틀이 안 됩니다. TSFM은 주 단위 반복을 볼 수 없습니다. 네 모델이 모두 받을 수 있는 길이로 맞춘 결과이며, 입력을 늘린 실험은 2단계에서 합니다.
+- **통계 베이스라인의 입력 길이**: 계절 성분을 추정하려면 두 주기 이상이 필요해 TSFM보다 긴 2,048개를 줍니다. Seasonal Naive도 이 길이를 받습니다.
+- **사전학습 데이터와의 중복**: 평가 데이터가 모델의 사전학습 데이터에 들어 있으면 제로샷 비교가 아닙니다. 모델 카드에 공개된 목록에서는 위 데이터셋을 찾지 못했지만, Chronos-Bolt와 TimesFM 2.5는 학습 데이터 전체 목록을 확인하지 못했습니다.
+- **표본 추출**: CPU로 돌리기 위해 Bitbrains와 BOOMLET에서 일부만 뽑았습니다. 시드를 고정해 모든 방법이 같은 시계열을 받습니다. 공개 순위표의 점수와는 표본과 예측 길이가 달라 직접 비교할 수 없습니다.
 
 ## 디렉토리
 
@@ -89,62 +126,128 @@ tsfm-lab/
 ├─ README.md                  이 문서
 ├─ CONTRIBUTING.md            커밋, 브랜치, PR 규칙
 ├─ pyproject.toml             공통 의존성과 도구 설정
-├─ configs/                   평가 규약: 데이터셋, 입력·예측 길이, 실행할 모델
+├─ configs/
+│  ├─ experiment.yaml         평가 규약: 입력·예측 길이, 분위수, 실행할 방법
+│  └─ datasets.yaml           평가 데이터셋과 표본 추출
 ├─ data/                      내려받은 데이터 (저장소에 올리지 않음)
 ├─ docs/
 │  └─ model-readme-template.md   모델별 README의 공통 목차
 ├─ src/tsfm_lab/
-│  ├─ common/                 데이터 분할, 지표, 공통 예측 인터페이스
+│  ├─ common/                 데이터 읽기와 평가 구간, 지표, 공통 예측 인터페이스
 │  ├─ models/
-│  │  ├─ chronos/             모델마다 README.md, 래퍼, 예제, 전용 의존성
+│  │  ├─ chronos/             모델마다 README.md, forecaster.py, requirements.txt
 │  │  ├─ timesfm/
 │  │  ├─ moirai/
 │  │  └─ ttm/
-│  ├─ baselines/              Seasonal Naive, AutoETS, AutoARIMA
-│  └─ experiments/            예측 실행, 평가
+│  ├─ baselines/              Seasonal Naive, Naive, AutoETS, AutoTheta, AutoARIMA
+│  └─ experiments/            데이터 받기, 예측 실행, 평가
+├─ tests/                     지표 시험
 └─ outputs/
-   ├─ predictions/            모델×데이터셋 예측값 (저장소에 올리지 않음)
-   ├─ metrics/                모델×데이터셋 지표
+   ├─ predictions/            방법×데이터셋 예측값 (저장소에 올리지 않음)
+   ├─ metrics/                과제별, 데이터셋별, 전체 지표
    ├─ figures/                예측 그림, 비교 그림
-   └─ reports/                최종 비교표
+   └─ reports/                비교 결과 표
 ```
 
 구조를 이렇게 나눈 이유는 세 가지입니다.
 
 - **모델마다 디렉토리 하나**: 해설(README), 코드(래퍼), 전용 의존성을 한곳에 둡니다. 모델 하나를 공부할 때 그 디렉토리만 보면 됩니다.
-- **모델 전용 의존성 분리**: TSFM 패키지는 서로 요구하는 PyTorch, transformers 버전이 달라 한 환경에 함께 설치되지 않는 경우가 있습니다. 공통 의존성만 `pyproject.toml`에 두고, 모델 전용 의존성은 모델 디렉토리의 `requirements.txt`에 둡니다.
+- **모델 전용 환경 분리**: TSFM 패키지는 서로 요구하는 버전이 달라 한 환경에 함께 설치되지 않습니다. 실제로 Moirai는 numpy 1.26과 PyTorch 2.4를, 나머지는 numpy 2와 더 새로운 PyTorch를 요구합니다. 공통 의존성만 `pyproject.toml`에 두고, 모델마다 `.venv-<모델>` 환경을 따로 만듭니다.
 - **예측과 평가 분리**: 예측 실행은 모델별 환경에서 돌려 예측값을 파일로 저장하고, 평가는 저장된 파일만 읽습니다. 환경이 달라도 같은 코드로 채점하고, 지표를 바꿀 때 추론을 다시 하지 않습니다.
+
+### 올리지 않는 것
+
+데이터셋, 모델 가중치, 예측값은 저장소에 올리지 않습니다. 두 단계로 막습니다.
+
+- `.gitignore`가 `data/`, `outputs/predictions/`, 가중치와 데이터 파일 확장자(`.safetensors`, `.pt`, `.arrow`, `.parquet`, `.zip` 등)를 제외합니다.
+- pre-commit의 `no-data-or-weights` 검사가 같은 경로와 확장자를 커밋할 때 거부합니다. `git add -f`로 넣어도 막습니다.
+
+가중치는 Hugging Face 캐시에 내려받으며, 캐시는 저장소 밖(사용자 홈)에 있습니다.
 
 ### 공통 예측 인터페이스
 
 모든 모델과 베이스라인은 같은 형태를 따릅니다.
 
-- 입력: 과거 값(입력 길이만큼), 예측 길이, 주기
-- 출력: 예측 길이만큼의 분위수 예측. 점 예측만 내는 모델은 중앙값 자리에 그 값을 넣고, 확률 예측 지표에서는 빼거나 따로 표시합니다.
+- 입력: 시계열 묶음의 과거 값(입력 길이만큼), 예측 길이, 주기, 한 주기의 길이, 분위수
+- 출력: `[시계열, 분위수, 예측 길이]` 모양의 분위수 예측. 점 예측만 내는 모델은 모든 분위수 자리에 같은 값을 넣고, 확률 예측 지표에서 뺍니다.
+
+정의는 [src/tsfm_lab/common/interface.py](src/tsfm_lab/common/interface.py)에 있습니다.
+
+## 실행 방법
+
+Python 3.12와 [uv](https://docs.astral.sh/uv/)가 필요합니다. 아래는 Windows 기준이며, Linux와 macOS에서는 `.venv-<모델>/Scripts/python.exe`를 `.venv-<모델>/bin/python`으로 바꿉니다.
+
+```shell
+# 1. 공통 환경과 커밋 검사
+uv sync
+uv run pre-commit install
+
+# 2. 데이터 받기 (약 650MB, data/ 아래)
+uv run python -m tsfm_lab.experiments.download_data
+
+# 3. 베이스라인 예측 (공통 환경)
+uv run python -m tsfm_lab.experiments.run_forecast --model seasonal_naive
+
+# 4. 모델 예측 (모델 전용 환경, chronos 자리에 timesfm, moirai, ttm)
+uv venv --python 3.12 .venv-chronos
+uv pip install --python .venv-chronos/Scripts/python.exe -e . -r src/tsfm_lab/models/chronos/requirements.txt
+.venv-chronos/Scripts/python.exe -m tsfm_lab.experiments.run_forecast --model chronos
+
+# 5. 평가와 결과 표
+uv run python -m tsfm_lab.experiments.evaluate
+```
+
+- 3번은 `naive`, `auto_ets`, `auto_theta`, `auto_arima`에도 반복합니다. AutoTheta와 AutoARIMA는 CPU에서 각각 한 시간 이상 걸립니다.
+- `--limit 8`을 붙이면 데이터셋마다 구간 8개만 돌려 설치와 래퍼를 빠르게 확인합니다. 이때는 예측값을 저장하지 않습니다.
+- 5번은 일곱 데이터셋의 예측값이 모두 있는 방법만 평가하고, 없는 방법은 표 아래에 적습니다.
 
 ## 진행 순서
 
 | 순서 | 할 일 | 상태 |
 |---|---|---|
 | 1 | 디렉토리 구조, 개발 규칙, 문서 틀 | 완료 |
-| 2 | 평가 규약 확정: 데이터셋, 입력·예측 길이, 지표 | 예정 |
-| 3 | 공통 인터페이스, 데이터 분할, 지표 구현 | 예정 |
-| 4 | 베이스라인 구현과 기준 점수 | 예정 |
-| 5 | 모델별 README 작성과 래퍼 구현 (Chronos → TimesFM → Moirai → TTM) | 예정 |
-| 6 | 전체 비교 실험과 결과 표 | 예정 |
-| 7 | 모델 간 설계 차이 정리 | 예정 |
+| 2 | 평가 규약 확정: 데이터셋, 입력·예측 길이, 지표 | 완료 (1단계) |
+| 3 | 공통 인터페이스, 데이터 분할, 지표 구현 | 완료 |
+| 4 | 베이스라인 구현과 기준 점수 | 완료 |
+| 5 | 모델별 래퍼 구현 | 완료 |
+| 6 | 전체 비교 실험과 결과 표 | 완료 (1단계, CPU) |
+| 7 | 모델별 README의 구조 해설 | 완료 (설치된 코드 기준) |
+| 8 | 2단계: 입력 길이 비교, 전체 데이터, 추가 모델 | 예정 |
+| 9 | 모델 간 설계 차이 정리 | 예정 |
 
 ## 결과
 
-아직 없습니다. 실험을 마치면 이 자리에 종합 표를 두고, 자세한 값은 `outputs/reports/`에 둡니다.
+1단계(CPU, 일곱 데이터셋, 평가 구간 4,290개) 결과입니다. 값은 Seasonal Naive 대비 상대 점수의 데이터셋 간 기하평균이고, 1보다 작으면 Seasonal Naive보다 정확합니다.
+
+| 방법 | 종류 | 상대 MASE (점 예측) | 상대 WQL (확률 예측) |
+|---|---|---:|---:|
+| Seasonal Naive | 베이스라인 | 1.000 | 1.000 |
+| Naive | 베이스라인 | 0.962 | 0.783 |
+| AutoETS | 베이스라인 | 1.047 | 발산 |
+| AutoTheta | 베이스라인 | 0.633 | 0.501 |
+| AutoARIMA | 베이스라인 | 0.925 | 0.665 |
+| Chronos-Bolt (small) | TSFM | 0.709 | 0.485 |
+| TimesFM 2.5 (200M) | TSFM | 0.676 | 0.420 |
+| Moirai 1.1-R (small) | TSFM | 0.860 | 0.578 |
+| TTM r2 | TSFM | 0.909 | 없음 (점 예측만 냄) |
+
+읽을 때 알아 둘 점입니다.
+
+- 점 예측(MASE)은 AutoTheta가 가장 낮고, 확률 예측(WQL)은 TimesFM 2.5가 가장 낮습니다. AutoTheta의 우위는 `bizitobs_service`(0.580)와 `bizitobs_application`(0.419) 두 데이터셋에서 나옵니다. `huawei_requests`, Bitbrains 두 데이터셋, `boomlet`에서는 TimesFM 2.5가 AutoTheta보다 낮고, `bizitobs_l2c`에서는 차이가 0.02 이내입니다.
+- AutoETS의 WQL은 Bitbrains 두 데이터셋에서 분위수 예측값이 실제 값의 범위를 크게 벗어나 `발산`으로 적었습니다. 점 예측(MASE)은 정상 범위입니다.
+- `bizitobs_l2c`는 모든 방법이 0.2 안팎입니다. 이 데이터셋에서 Seasonal Naive의 오차가 커서 생긴 값이며, 방법 간 차이는 작습니다.
+- 평가 대상은 표본입니다(Bitbrains는 데이터셋마다 시계열 100개, BOOMLET은 항목마다 변수 4개). 공개 순위표의 값과 직접 비교할 수 없습니다.
+- 모델 크기가 서로 다릅니다(81만 ~ 2억 3,100만 파라미터). 같은 크기끼리의 비교가 아닙니다.
+
+데이터셋별 값과 실행 시간은 [outputs/reports/results.md](outputs/reports/results.md), 원본 수치는 `outputs/metrics/`, 예측 예시 그림은 [outputs/figures/forecast_examples.png](outputs/figures/forecast_examples.png)에 있습니다.
 
 ## 모델 추가하기
 
 1. `src/tsfm_lab/models/<모델>/` 디렉토리를 만듭니다.
 2. [docs/model-readme-template.md](docs/model-readme-template.md)의 목차대로 `README.md`를 씁니다. 논문, 코드, 가중치 주소와 라이선스를 반드시 적습니다.
-3. 공통 예측 인터페이스를 구현한 래퍼와, 모델 전용 의존성을 적은 `requirements.txt`를 둡니다.
-4. 시계열 하나로 예측 그림을 그려 래퍼가 맞게 도는지 확인합니다.
-5. 평가 규약대로 예측값을 만들고 지표를 추가합니다.
+3. 공통 예측 인터페이스를 구현한 `forecaster.py`(`build()` 함수 포함)와, 모델 전용 의존성을 적은 `requirements.txt`를 둡니다.
+4. [configs/experiment.yaml](configs/experiment.yaml)의 `models`에 이름을 더합니다.
+5. `--limit 8`로 래퍼가 도는지 확인한 뒤 전체 예측값을 만들고 평가를 다시 돌립니다.
 6. 이 문서의 [대상 모델](#대상-모델) 표와 결과 표를 고칩니다.
 
 ## 라이선스와 출처

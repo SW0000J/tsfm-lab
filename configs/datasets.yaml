@@ -1,0 +1,55 @@
+# 평가 데이터셋. 다변량 시계열은 변수마다 단변량 시계열로 나눠 평가한다.
+#
+# kind: 불러오는 방식 (gift_eval, boom, huawei)
+# max_series: 변수로 나눈 뒤 남길 시계열의 최대 개수. 시드를 고정해 고른다.
+# max_variates_per_item: 다변량 시계열 하나에서 남길 변수의 최대 개수.
+# task_per_item: true면 시계열 묶음(item)마다 점수를 따로 내고 기하평균한다.
+#                주기와 값의 크기가 묶음마다 다른 데이터셋에 쓴다.
+
+huawei_requests:
+  kind: huawei
+  path: huawei
+  description: Huawei Cloud 서버리스 함수 요청 수, 데이터센터 4곳
+  source: https://github.com/sir-lab/time-series-fm-dataset
+  task_per_item: true
+
+bitbrains_fast_storage:
+  kind: gift_eval
+  path: gift_eval/bitbrains_fast_storage/5T
+  description: Bitbrains VM 자원 사용량 (fastStorage)
+  source: https://huggingface.co/datasets/Salesforce/GiftEval
+  max_series: 100
+
+bitbrains_rnd:
+  kind: gift_eval
+  path: gift_eval/bitbrains_rnd/5T
+  description: Bitbrains VM 자원 사용량 (Rnd)
+  source: https://huggingface.co/datasets/Salesforce/GiftEval
+  max_series: 100
+
+bizitobs_l2c:
+  kind: gift_eval
+  path: gift_eval/bizitobs_l2c/5T
+  description: BizITObs 업무 지표와 IT 지표 (L2C)
+  source: https://huggingface.co/datasets/Salesforce/GiftEval
+
+bizitobs_service:
+  kind: gift_eval
+  path: gift_eval/bizitobs_service
+  description: BizITObs 서비스 관측 지표
+  source: https://huggingface.co/datasets/Salesforce/GiftEval
+
+bizitobs_application:
+  kind: gift_eval
+  path: gift_eval/bizitobs_application
+  description: BizITObs 애플리케이션 관측 지표
+  source: https://huggingface.co/datasets/Salesforce/GiftEval
+
+boomlet:
+  kind: boom
+  path: boom
+  item_list: boom_meta/boomlet_properties.json
+  description: Datadog 관측 지표 벤치마크 BOOM의 부분집합 (32개 묶음)
+  source: https://huggingface.co/datasets/Datadog/BOOM
+  max_variates_per_item: 4
+  task_per_item: true

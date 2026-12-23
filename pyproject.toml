@@ -4,7 +4,13 @@ version = "0.1.0"
 description = "Time-Series Foundation Model을 공부하고 제로샷 예측 성능을 비교하는 저장소"
 requires-python = ">=3.11"
 # 공통 의존성만 적는다. 모델 전용 의존성은 모델 디렉토리의 requirements.txt에 둔다.
-dependencies = []
+dependencies = [
+    "huggingface-hub",
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "pyyaml",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -14,7 +20,7 @@ build-backend = "hatchling.build"
 packages = ["src/tsfm_lab"]
 
 [dependency-groups]
-dev = ["commitizen", "pre-commit", "pytest", "ruff"]
+dev = ["commitizen", "matplotlib", "pre-commit", "pytest", "ruff", "statsforecast", "tabulate"]
 
 [tool.ruff]
 line-length = 88

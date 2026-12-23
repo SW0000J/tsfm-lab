@@ -2,12 +2,14 @@
 
 Time-Series Foundation Model(TSFM, 시계열 파운데이션 모델)을 하나씩 읽고 돌려 보면서, 같은 조건에서 예측 성능을 비교하는 공부용 저장소입니다.
 
-> **1단계 결과가 있습니다.** 클라우드 관측 데이터 7종에서 TSFM 4종과 베이스라인 5종을 CPU로 돌려 비교했습니다. 모델별 구조 해설은 각 모델 디렉토리의 README에 있습니다. 진행 상황은 [진행 순서](#진행-순서)에 표시합니다.
+> **1단계 결과가 있습니다.** 클라우드 관측 데이터 7종에서 TSFM 4종과 베이스라인 5종을 CPU로 돌려 비교했습니다. 모델별 구조 해설은 각 모델 디렉토리의 README에, 모델 간 설계 차이는 [docs/model-comparison.md](docs/model-comparison.md)에 있습니다. 진행 상황은 [진행 순서](#진행-순서)에 표시합니다.
 
 | 하려는 일 | 볼 곳 |
 |---|---|
 | 이 저장소가 무엇을 하는지 | [목표](#목표), [대상 모델](#대상-모델) |
 | 모델 하나의 구조를 이해 | `src/tsfm_lab/models/<모델>/README.md` |
+| 네 모델의 설계가 어디서 갈리는지 | [docs/model-comparison.md](docs/model-comparison.md) |
+| 베이스라인의 동작과 설정 | [src/tsfm_lab/baselines/README.md](src/tsfm_lab/baselines/README.md) |
 | 비교 결과 | [결과](#결과), [outputs/reports/results.md](outputs/reports/results.md) |
 | 실험을 직접 돌리기 | [실행 방법](#실행-방법) |
 | 비교 실험의 조건 | [평가 데이터](#평가-데이터), [평가 규약](#평가-규약) |
@@ -131,6 +133,7 @@ tsfm-lab/
 │  └─ datasets.yaml           평가 데이터셋과 표본 추출
 ├─ data/                      내려받은 데이터 (저장소에 올리지 않음)
 ├─ docs/
+│  ├─ model-comparison.md        네 모델의 설계 차이 종합 정리
 │  └─ model-readme-template.md   모델별 README의 공통 목차
 ├─ src/tsfm_lab/
 │  ├─ common/                 데이터 읽기와 평가 구간, 지표, 공통 예측 인터페이스
@@ -218,7 +221,7 @@ uv run python -m tsfm_lab.experiments.plot
 | 6 | 전체 비교 실험과 결과 표 | 완료 (1단계, CPU) |
 | 7 | 모델별 README의 구조 해설 | 완료 (설치된 코드 기준) |
 | 8 | 2단계: 입력 길이 비교, 전체 데이터, 추가 모델 | 예정 |
-| 9 | 모델 간 설계 차이 정리 | 예정 |
+| 9 | 모델 간 설계 차이 정리 | 완료 ([docs/model-comparison.md](docs/model-comparison.md)) |
 
 ## 결과
 

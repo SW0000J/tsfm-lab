@@ -12,18 +12,36 @@ CLAUDE.local.md
 *.key
 *.pem
 
-# 3. 데이터와 가중치: 크고, 데이터셋마다 재배포 조건이 다름
+# 3. 데이터셋과 모델 가중치: 어떤 경우에도 올리지 않음
+# .pre-commit-config.yaml의 no-data-or-weights 검사가 git add -f로 넣는 것도 막는다.
 /data/
+/weights/
+/models/
+/checkpoints/
+/hf_cache/
+.cache/
 *.safetensors
 *.ckpt
 *.pt
 *.pth
 *.bin
 *.onnx
+*.h5
+*.gguf
+*.arrow
+*.parquet
+*.feather
+*.npy
+*.npz
+*.zip
+*.tar
+*.tar.gz
+*.tgz
 
 # 4. 예측값: 다시 만들 수 있고 큼. 지표, 그림, 보고서는 올린다.
 /outputs/predictions/*
 !/outputs/predictions/.gitkeep
+/outputs/logs/
 *.log
 
 # 5. Python과 빌드 결과

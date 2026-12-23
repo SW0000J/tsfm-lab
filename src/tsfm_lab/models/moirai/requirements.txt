@@ -1,0 +1,6 @@
+uni2ts
+# uni2ts가 numpy 1.26을 요구한다. 최신 pyarrow는 numpy 2 이상이 필요해 버전을 낮춘다.
+pyarrow<18
+# Windows에서 jaxlib 0.6은 불러오다 실패한다(DLL 초기화 오류). numpy 1.26과 맞는 버전으로 고정한다.
+jax==0.4.30
+jaxlib==0.4.30

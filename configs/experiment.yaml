@@ -1,0 +1,39 @@
+# 평가 규약. 모든 모델과 베이스라인에 똑같이 적용한다.
+# 값을 바꾸면 모든 모델의 예측값과 지표를 다시 만든다.
+
+seed: 20261223
+
+# TSFM에 넣는 과거 값의 개수. 네 모델이 모두 받을 수 있는 길이로 맞춘다.
+context_length: 512
+# 통계 베이스라인에 넣는 과거 값의 개수. 5분 간격의 하루 주기는 288이고
+# 계절 성분을 추정하려면 두 주기 이상이 필요해 TSFM보다 길게 준다.
+baseline_context_length: 2048
+
+quantiles: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+
+# 롤링 윈도우: 시계열 끝 test_fraction 구간에서 겹치지 않게, 최대 max_windows개.
+test_fraction: 0.1
+max_windows: 10
+
+# 주기의 단위별 예측 길이. GIFT-Eval의 짧은 예측 길이(short term)와 같다.
+horizon:
+  S: 60
+  T: 48
+  H: 48
+  D: 30
+
+# 주기의 단위별 한 주기의 길이(단위 수). 5T는 1440 / 5 = 288이 된다.
+# GluonTS의 기본값과 같다: 초 단위는 1시간, 분·시간 단위는 하루.
+season_base:
+  S: 3600
+  T: 1440
+  H: 24
+  D: 7
+
+batch_size: 32
+
+# 지표의 기준이 되는 방법. 다른 방법의 점수를 이 방법의 점수로 나눈다.
+reference: seasonal_naive
+
+baselines: [seasonal_naive, naive, auto_ets, auto_theta, auto_arima]
+models: [chronos, timesfm, moirai, ttm]

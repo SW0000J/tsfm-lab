@@ -1,0 +1,48 @@
+# 1. 개인이 보는 문서: 올리지 않음
+/notes/
+/private/
+CLAUDE.local.md
+*.local.*
+
+# 2. 비밀정보
+.env
+.env.*
+!.env.example
+*.token
+*.key
+*.pem
+
+# 3. 데이터와 가중치: 크고, 데이터셋마다 재배포 조건이 다름
+/data/
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.bin
+*.onnx
+
+# 4. 예측값: 다시 만들 수 있고 큼. 지표, 그림, 보고서는 올린다.
+/outputs/predictions/*
+!/outputs/predictions/.gitkeep
+*.log
+
+# 5. Python과 빌드 결과
+.venv/
+.venv-*/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+*.egg-info/
+/dist/
+/build/
+
+# 6. 편집기와 OS
+.idea/
+.vscode/
+.claude/
+Thumbs.db
+.DS_Store

@@ -8,3 +8,4 @@ chronos,0.709305,0.485355,tsfm,amazon/chronos-bolt-small,True,4290,33.5,7.8
 timesfm,0.676226,0.419732,tsfm,google/timesfm-2.5-200m-pytorch,True,4290,726,169.2
 moirai,0.859756,0.578232,tsfm,Salesforce/moirai-1.1-R-small,True,4290,301.7,70.3
 ttm,0.909222,,tsfm,ibm-granite/granite-timeseries-ttm-r2,False,4290,3.7,0.9
+toto,0.639248,0.419514,tsfm,Datadog/Toto-Open-Base-1.0,True,4290,2691.2,627.3

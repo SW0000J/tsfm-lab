@@ -29,6 +29,7 @@ NAMES = {
     "timesfm": "TimesFM 2.5 (200M)",
     "moirai": "Moirai 1.1-R (small)",
     "ttm": "TTM r2",
+    "toto": "Toto 1.0 (151M)",
 }
 KIND_LABEL = {"tsfm": "TSFM", "baseline": "베이스라인"}
 # 종류(TSFM/베이스라인)만 색으로 구분한다. 방법의 이름은 축 라벨이 알려 준다.

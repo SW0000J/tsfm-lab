@@ -2,13 +2,13 @@
 
 Time-Series Foundation Model(TSFM, 시계열 파운데이션 모델)을 하나씩 읽고 돌려 보면서, 같은 조건에서 예측 성능을 비교하는 공부용 저장소입니다.
 
-> **1단계 결과가 있습니다.** 클라우드 관측 데이터 7종에서 TSFM 4종과 베이스라인 5종을 CPU로 돌려 비교했습니다. 모델별 구조 해설은 각 모델 디렉토리의 README에, 모델 간 설계 차이는 [docs/model-comparison.md](docs/model-comparison.md)에 있습니다. 진행 상황은 [진행 순서](#진행-순서)에 표시합니다.
+> **1단계 결과가 있습니다.** 클라우드 관측 데이터 7종에서 TSFM 5종과 베이스라인 5종을 CPU로 돌려 비교했습니다. 모델별 구조 해설은 각 모델 디렉토리의 README에, 모델 간 설계 차이는 [docs/model-comparison.md](docs/model-comparison.md)에 있습니다. 진행 상황은 [진행 순서](#진행-순서)에 표시합니다.
 
 | 하려는 일 | 볼 곳 |
 |---|---|
 | 이 저장소가 무엇을 하는지 | [목표](#목표), [대상 모델](#대상-모델) |
 | 모델 하나의 구조를 이해 | `src/tsfm_lab/models/<모델>/README.md` |
-| 네 모델의 설계가 어디서 갈리는지 | [docs/model-comparison.md](docs/model-comparison.md) |
+| 다섯 모델의 설계가 어디서 갈리는지 | [docs/model-comparison.md](docs/model-comparison.md) |
 | 베이스라인의 동작과 설정 | [src/tsfm_lab/baselines/README.md](src/tsfm_lab/baselines/README.md) |
 | 비교 결과 | [결과](#결과), [outputs/reports/results.md](outputs/reports/results.md) |
 | 실험을 직접 돌리기 | [실행 방법](#실행-방법) |
@@ -44,7 +44,7 @@ Time-Series Foundation Model(TSFM, 시계열 파운데이션 모델)을 하나�
 
 ## 대상 모델
 
-설계가 서로 다른 네 모델을 다룹니다. GPU 없이 CPU로 돌리므로 모델마다 작은 가중치를 골랐습니다. 모델 이름을 누르면 그 모델의 디렉토리(해설 README와 래퍼 코드)로 갑니다.
+설계가 서로 다른 다섯 모델을 다룹니다. GPU 없이 CPU로 돌리므로 모델마다 작은 가중치를 골랐습니다. 모델 이름을 누르면 그 모델의 디렉토리(해설 README와 래퍼 코드)로 갑니다.
 
 | 모델 | 기관 | 사용한 가중치 | 파라미터 수 | 출력 | 해설 | 코드 |
 |---|---|---|---|---|---|---|
@@ -52,8 +52,9 @@ Time-Series Foundation Model(TSFM, 시계열 파운데이션 모델)을 하나�
 | [TimesFM](src/tsfm_lab/models/timesfm/) | Google | `google/timesfm-2.5-200m-pytorch` | 약 2억 3,100만 | 분위수 | [README](src/tsfm_lab/models/timesfm/README.md) | [forecaster.py](src/tsfm_lab/models/timesfm/forecaster.py) |
 | [Moirai](src/tsfm_lab/models/moirai/) | Salesforce | `Salesforce/moirai-1.1-R-small` | 약 1,380만 | 표본 | [README](src/tsfm_lab/models/moirai/README.md) | [forecaster.py](src/tsfm_lab/models/moirai/forecaster.py) |
 | [TTM](src/tsfm_lab/models/ttm/) | IBM | `ibm-granite/granite-timeseries-ttm-r2` | 약 81만 | 점 예측 | [README](src/tsfm_lab/models/ttm/README.md) | [forecaster.py](src/tsfm_lab/models/ttm/forecaster.py) |
+| [Toto](src/tsfm_lab/models/toto/) | Datadog | `Datadog/Toto-Open-Base-1.0` | 약 1억 5,100만 | 표본 | [README](src/tsfm_lab/models/toto/README.md) | [forecaster.py](src/tsfm_lab/models/toto/forecaster.py) |
 
-아래는 설계 요약입니다. 자세한 구조는 모델별 README에, 네 모델을 나란히 놓은 비교는 [docs/model-comparison.md](docs/model-comparison.md)에 있습니다.
+아래는 설계 요약입니다. 자세한 구조는 모델별 README에, 다섯 모델을 나란히 놓은 비교는 [docs/model-comparison.md](docs/model-comparison.md)에 있습니다.
 
 | 모델 | 설계 특징 | 논문 |
 |---|---|---|
@@ -61,8 +62,9 @@ Time-Series Foundation Model(TSFM, 시계열 파운데이션 모델)을 하나�
 | [TimesFM](src/tsfm_lab/models/timesfm/) | 패치를 입력으로 받는 디코더 전용(decoder-only) 트랜스포머 | [arXiv:2310.10688](https://arxiv.org/abs/2310.10688) |
 | [Moirai](src/tsfm_lab/models/moirai/) | 가려 둔 미래 구간을 채우는 인코더. 변수 개수와 주기가 달라도 한 모델로 처리 | [arXiv:2402.02592](https://arxiv.org/abs/2402.02592) |
 | [TTM](src/tsfm_lab/models/ttm/) | 트랜스포머가 아닌 MLP 기반의 소형 모델(Tiny Time Mixers) | [arXiv:2401.03955](https://arxiv.org/abs/2401.03955) |
+| [Toto](src/tsfm_lab/models/toto/) | 관측 메트릭으로 사전학습한 디코더 전용 트랜스포머. 스튜던트 t 혼합 분포를 내고 변수 간 주의 층이 있음 | [arXiv:2505.14766](https://arxiv.org/abs/2505.14766) |
 
-Moirai의 가중치는 비상업 라이선스(CC-BY-NC-4.0)이고 나머지는 Apache-2.0입니다. TimeGPT처럼 가중치를 공개하지 않고 API로만 쓰는 모델은 다루지 않습니다. 이후 후보는 Toto, Lag-Llama, TiRex, Sundial, MOMENT입니다.
+Moirai의 가중치는 비상업 라이선스(CC-BY-NC-4.0)이고 나머지는 Apache-2.0입니다. TimeGPT처럼 가중치를 공개하지 않고 API로만 쓰는 모델은 다루지 않습니다. 이후 후보는 Toto 2.0, Chronos-2 계열, TiRex, Sundial, Lag-Llama, MOMENT입니다.
 
 ### 베이스라인
 
@@ -118,7 +120,7 @@ Alibaba 2018, Google Borg 2011, Azure 2017 트레이스는 쓰지 않습니다. 
 
 알아 둘 조건이 네 가지 있습니다.
 
-- **입력 길이 512의 한계**: 5분 간격에서 512개는 이틀이 안 됩니다. TSFM은 주 단위 반복을 볼 수 없습니다. 네 모델이 모두 받을 수 있는 길이로 맞춘 결과이며, 입력을 늘린 실험은 2단계에서 합니다.
+- **입력 길이 512의 한계**: 5분 간격에서 512개는 이틀이 안 됩니다. TSFM은 주 단위 반복을 볼 수 없습니다. 모든 모델이 받을 수 있는 길이로 맞춘 결과이며, 입력을 늘린 실험은 2단계에서 합니다.
 - **통계 베이스라인의 입력 길이**: 계절 성분을 추정하려면 두 주기 이상이 필요해 TSFM보다 긴 2,048개를 줍니다. Seasonal Naive도 이 길이를 받습니다.
 - **사전학습 데이터와의 중복**: 평가 데이터가 모델의 사전학습 데이터에 들어 있으면 제로샷 비교가 아닙니다. 모델 카드에 공개된 목록에서는 위 데이터셋을 찾지 못했지만, Chronos-Bolt와 TimesFM 2.5는 학습 데이터 전체 목록을 확인하지 못했습니다.
 - **표본 추출**: CPU로 돌리기 위해 Bitbrains와 BOOMLET에서 일부만 뽑았습니다. 시드를 고정해 모든 방법이 같은 시계열을 받습니다. 공개 순위표의 점수와는 표본과 예측 길이가 달라 직접 비교할 수 없습니다.
@@ -135,7 +137,7 @@ tsfm-lab/
 │  └─ datasets.yaml           평가 데이터셋과 표본 추출
 ├─ data/                      내려받은 데이터 (저장소에 올리지 않음)
 ├─ docs/
-│  ├─ model-comparison.md        네 모델의 설계 차이 종합 정리
+│  ├─ model-comparison.md        다섯 모델의 설계 차이 종합 정리
 │  └─ model-readme-template.md   모델별 README의 공통 목차
 ├─ src/tsfm_lab/
 │  ├─ common/                 데이터 읽기와 평가 구간, 지표, 공통 예측 인터페이스
@@ -143,7 +145,8 @@ tsfm-lab/
 │  │  ├─ chronos/             모델마다 README.md, forecaster.py, requirements.txt
 │  │  ├─ timesfm/
 │  │  ├─ moirai/
-│  │  └─ ttm/
+│  │  ├─ ttm/
+│  │  └─ toto/
 │  ├─ baselines/              Seasonal Naive, Naive, AutoETS, AutoTheta, AutoARIMA
 │  └─ experiments/            데이터 받기, 예측 실행, 평가
 ├─ tests/                     지표 시험
@@ -193,7 +196,7 @@ uv run python -m tsfm_lab.experiments.download_data
 # 3. 베이스라인 예측 (공통 환경)
 uv run python -m tsfm_lab.experiments.run_forecast --model seasonal_naive
 
-# 4. 모델 예측 (모델 전용 환경, chronos 자리에 timesfm, moirai, ttm)
+# 4. 모델 예측 (모델 전용 환경, chronos 자리에 timesfm, moirai, ttm, toto)
 uv venv --python 3.12 .venv-chronos
 uv pip install --python .venv-chronos/Scripts/python.exe -e . -r src/tsfm_lab/models/chronos/requirements.txt
 .venv-chronos/Scripts/python.exe -m tsfm_lab.experiments.run_forecast --model chronos
@@ -240,14 +243,16 @@ uv run python -m tsfm_lab.experiments.plot
 | [TimesFM 2.5 (200M)](src/tsfm_lab/models/timesfm/) | TSFM | 0.676 | 0.420 |
 | [Moirai 1.1-R (small)](src/tsfm_lab/models/moirai/) | TSFM | 0.860 | 0.578 |
 | [TTM r2](src/tsfm_lab/models/ttm/) | TSFM | 0.909 | 없음 (점 예측만 냄) |
+| [Toto 1.0 (151M)](src/tsfm_lab/models/toto/) | TSFM | 0.639 | 0.420 |
 
 읽을 때 알아 둘 점입니다.
 
-- 점 예측(MASE)은 AutoTheta가 가장 낮고, 확률 예측(WQL)은 TimesFM 2.5가 가장 낮습니다. AutoTheta의 우위는 `bizitobs_service`(0.580)와 `bizitobs_application`(0.419) 두 데이터셋에서 나옵니다. `huawei_requests`, Bitbrains 두 데이터셋, `boomlet`에서는 TimesFM 2.5가 AutoTheta보다 낮고, `bizitobs_l2c`에서는 차이가 0.02 이내입니다.
+- 점 예측(MASE)은 AutoTheta가 가장 낮고, TSFM 가운데서는 Toto 1.0이 가장 낮습니다. 확률 예측(WQL)은 Toto 1.0과 TimesFM 2.5가 0.420으로 같습니다(소수 넷째 자리에서 갈립니다). AutoTheta의 우위는 `bizitobs_service`(0.580)와 `bizitobs_application`(0.419) 두 데이터셋에서 나옵니다. `huawei_requests`, Bitbrains 두 데이터셋, `boomlet`에서는 TimesFM 2.5가 AutoTheta보다 낮고, `bizitobs_l2c`에서는 차이가 0.02 이내입니다.
 - AutoETS의 WQL은 Bitbrains 두 데이터셋에서 분위수 예측값이 실제 값의 범위를 크게 벗어나 `발산`으로 적었습니다. 점 예측(MASE)은 정상 범위입니다.
 - `bizitobs_l2c`는 모든 방법이 0.2 안팎입니다. 이 데이터셋에서 Seasonal Naive의 오차가 커서 생긴 값이며, 방법 간 차이는 작습니다.
 - 평가 대상은 표본입니다(Bitbrains는 데이터셋마다 시계열 100개, BOOMLET은 항목마다 변수 4개). 공개 순위표의 값과 직접 비교할 수 없습니다.
 - 모델 크기가 서로 다릅니다(81만 ~ 2억 3,100만 파라미터). 같은 크기끼리의 비교가 아닙니다.
+- Toto는 Datadog의 관측 메트릭으로 사전학습했고, BOOMLET도 Datadog의 관측 메트릭입니다. 논문은 두 데이터가 서로 다른 환경에서 나와 겹치지 않는다고 적지만, 종류가 같은 데이터입니다. BOOMLET을 뺀 여섯 데이터셋의 상대 MASE는 Toto 0.657, TimesFM 2.5 0.693, Chronos-Bolt 0.727이고, 상대 WQL은 TimesFM 2.5 0.410, Toto 0.415입니다. 방법별 값은 [결과 보고서](outputs/reports/results.md)의 마지막 표에 있습니다.
 
 ### 전체 점수
 
@@ -267,6 +272,7 @@ uv run python -m tsfm_lab.experiments.plot
 | [outputs/metrics/overall.csv](outputs/metrics/overall.csv) | 방법별 전체 점수 | `evaluate` |
 | [outputs/metrics/datasets.csv](outputs/metrics/datasets.csv) | 방법 × 데이터셋 점수 | `evaluate` |
 | [outputs/metrics/tasks.csv](outputs/metrics/tasks.csv) | 방법 × 과제의 MASE, WQL 원값 | `evaluate` |
+| [outputs/metrics/overall_excluded.csv](outputs/metrics/overall_excluded.csv) | BOOMLET을 뺀 방법별 전체 점수 | `evaluate` |
 | [outputs/figures/overall_scores.png](outputs/figures/overall_scores.png) | 전체 점수 막대 그림 | `plot_results` |
 | [outputs/figures/dataset_scores.png](outputs/figures/dataset_scores.png) | 데이터셋별 점수 표 그림 | `plot_results` |
 | [outputs/figures/forecast_examples.png](outputs/figures/forecast_examples.png) | 데이터셋마다 평가 구간 하나의 실제 값과 예측 | `plot` |

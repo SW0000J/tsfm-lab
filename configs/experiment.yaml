@@ -36,4 +36,8 @@ batch_size: 32
 reference: seasonal_naive
 
 baselines: [seasonal_naive, naive, auto_ets, auto_theta, auto_arima]
-models: [chronos, timesfm, moirai, ttm]
+models: [chronos, timesfm, moirai, ttm, toto]
+
+# 전체 점수를 한 번 더 구할 때 빼는 데이터셋. BOOMLET은 Toto의 사전학습 데이터와
+# 같은 회사의 같은 종류 메트릭이어서, 이 데이터셋이 순위에 주는 영향을 따로 본다.
+sensitivity_exclude: [boomlet]

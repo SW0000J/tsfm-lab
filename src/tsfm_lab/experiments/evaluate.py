@@ -194,6 +194,28 @@ def main() -> None:
         "여러 방법을 같은 컴퓨터에서 동시에 실행한 경우가 있어 방법 간 속도 비교에는 쓰지 않는다.",
         "",
     ]
+    excluded = cfg.get("sensitivity_exclude", [])
+    if excluded:
+        # 일부 모델의 사전학습 데이터와 성격이 같은 데이터셋을 빼고 전체 점수를 다시 구한다.
+        kept = per_dataset[~per_dataset["dataset"].isin(excluded)]
+        partial = (
+            kept.groupby("model", sort=False)
+            .agg(
+                rel_mase=("rel_mase", lambda s: geometric_mean(s.tolist())),
+                rel_wql=("rel_wql", lambda s: geometric_mean(s.tolist())),
+            )
+            .loc[models]
+        )
+        partial.to_csv(METRIC_DIR / "overall_excluded.csv", float_format="%.6g")
+        report += [
+            f"## {', '.join(excluded)}을 뺀 전체 점수",
+            "",
+            "`configs/experiment.yaml`의 `sensitivity_exclude`에 적은 데이터셋을 빼고 "
+            "나머지 데이터셋의 기하평균을 구한 값이다.",
+            "",
+            partial.map(show).to_markdown(),
+            "",
+        ]
     if skipped:
         report += ["예측값이 없어 뺀 방법: " + ", ".join(skipped), ""]
     (REPORT_DIR / "results.md").write_text("\n".join(report), encoding="utf-8")

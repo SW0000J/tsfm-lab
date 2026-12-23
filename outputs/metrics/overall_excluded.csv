@@ -1,0 +1,11 @@
+model,rel_mase,rel_wql
+seasonal_naive,1,1
+naive,0.967742,0.688326
+auto_ets,1.08751,78183.3
+auto_theta,0.613208,0.45235
+auto_arima,0.946374,0.651243
+chronos,0.727287,0.478996
+timesfm,0.693004,0.410443
+moirai,0.877823,0.571933
+ttm,0.936497,
+toto,0.657007,0.414537

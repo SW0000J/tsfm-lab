@@ -1,0 +1,5 @@
+toto-ts
+# toto-ts가 numpy 1.26을 요구한다. 최신 pyarrow는 numpy 2 이상이 필요해 버전을 낮춘다.
+pyarrow<18
+# lightning이 pkg_resources를 불러온다. 최신 setuptools에는 이 모듈이 없어 버전을 낮춘다.
+setuptools<81

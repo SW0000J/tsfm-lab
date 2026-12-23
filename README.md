@@ -44,27 +44,29 @@ Time-Series Foundation Model(TSFM, 시계열 파운데이션 모델)을 하나�
 
 ## 대상 모델
 
-설계가 서로 다른 네 모델을 다룹니다. GPU 없이 CPU로 돌리므로 모델마다 작은 가중치를 골랐습니다.
+설계가 서로 다른 네 모델을 다룹니다. GPU 없이 CPU로 돌리므로 모델마다 작은 가중치를 골랐습니다. 모델 이름을 누르면 그 모델의 디렉토리(해설 README와 래퍼 코드)로 갑니다.
 
-| 모델 | 기관 | 사용한 가중치 | 파라미터 수 | 출력 | README |
-|---|---|---|---|---|---|
-| Chronos | Amazon | `amazon/chronos-bolt-small` | 약 4,770만 | 분위수 | [chronos](src/tsfm_lab/models/chronos/README.md) |
-| TimesFM | Google | `google/timesfm-2.5-200m-pytorch` | 약 2억 3,100만 | 분위수 | [timesfm](src/tsfm_lab/models/timesfm/README.md) |
-| Moirai | Salesforce | `Salesforce/moirai-1.1-R-small` | 약 1,380만 | 표본 | [moirai](src/tsfm_lab/models/moirai/README.md) |
-| TTM | IBM | `ibm-granite/granite-timeseries-ttm-r2` | 약 81만 | 점 예측 | [ttm](src/tsfm_lab/models/ttm/README.md) |
+| 모델 | 기관 | 사용한 가중치 | 파라미터 수 | 출력 | 해설 | 코드 |
+|---|---|---|---|---|---|---|
+| [Chronos](src/tsfm_lab/models/chronos/) | Amazon | `amazon/chronos-bolt-small` | 약 4,770만 | 분위수 | [README](src/tsfm_lab/models/chronos/README.md) | [forecaster.py](src/tsfm_lab/models/chronos/forecaster.py) |
+| [TimesFM](src/tsfm_lab/models/timesfm/) | Google | `google/timesfm-2.5-200m-pytorch` | 약 2억 3,100만 | 분위수 | [README](src/tsfm_lab/models/timesfm/README.md) | [forecaster.py](src/tsfm_lab/models/timesfm/forecaster.py) |
+| [Moirai](src/tsfm_lab/models/moirai/) | Salesforce | `Salesforce/moirai-1.1-R-small` | 약 1,380만 | 표본 | [README](src/tsfm_lab/models/moirai/README.md) | [forecaster.py](src/tsfm_lab/models/moirai/forecaster.py) |
+| [TTM](src/tsfm_lab/models/ttm/) | IBM | `ibm-granite/granite-timeseries-ttm-r2` | 약 81만 | 점 예측 | [README](src/tsfm_lab/models/ttm/README.md) | [forecaster.py](src/tsfm_lab/models/ttm/forecaster.py) |
 
-아래는 논문을 기준으로 한 설계 요약이며, 모델별 README를 쓰면서 확인하고 고칩니다.
+아래는 설계 요약입니다. 자세한 구조는 모델별 README에, 네 모델을 나란히 놓은 비교는 [docs/model-comparison.md](docs/model-comparison.md)에 있습니다.
 
 | 모델 | 설계 특징 | 논문 |
 |---|---|---|
-| Chronos | 값을 크기 조정하고 구간으로 나눠 토큰으로 바꾼 뒤 언어 모델 구조(T5)로 다음 토큰을 예측. 사용한 Chronos-Bolt는 패치를 받아 분위수를 한 번에 내는 후속 구조 | [arXiv:2403.07815](https://arxiv.org/abs/2403.07815) |
-| TimesFM | 패치를 입력으로 받는 디코더 전용(decoder-only) 트랜스포머 | [arXiv:2310.10688](https://arxiv.org/abs/2310.10688) |
-| Moirai | 가려 둔 미래 구간을 채우는 인코더. 변수 개수와 주기가 달라도 한 모델로 처리 | [arXiv:2402.02592](https://arxiv.org/abs/2402.02592) |
-| TTM | 트랜스포머가 아닌 MLP 기반의 소형 모델(Tiny Time Mixers) | [arXiv:2401.03955](https://arxiv.org/abs/2401.03955) |
+| [Chronos](src/tsfm_lab/models/chronos/) | 값을 크기 조정하고 구간으로 나눠 토큰으로 바꾼 뒤 언어 모델 구조(T5)로 다음 토큰을 예측. 사용한 Chronos-Bolt는 패치를 받아 분위수를 한 번에 내는 후속 구조 | [arXiv:2403.07815](https://arxiv.org/abs/2403.07815) |
+| [TimesFM](src/tsfm_lab/models/timesfm/) | 패치를 입력으로 받는 디코더 전용(decoder-only) 트랜스포머 | [arXiv:2310.10688](https://arxiv.org/abs/2310.10688) |
+| [Moirai](src/tsfm_lab/models/moirai/) | 가려 둔 미래 구간을 채우는 인코더. 변수 개수와 주기가 달라도 한 모델로 처리 | [arXiv:2402.02592](https://arxiv.org/abs/2402.02592) |
+| [TTM](src/tsfm_lab/models/ttm/) | 트랜스포머가 아닌 MLP 기반의 소형 모델(Tiny Time Mixers) | [arXiv:2401.03955](https://arxiv.org/abs/2401.03955) |
 
 Moirai의 가중치는 비상업 라이선스(CC-BY-NC-4.0)이고 나머지는 Apache-2.0입니다. TimeGPT처럼 가중치를 공개하지 않고 API로만 쓰는 모델은 다루지 않습니다. 이후 후보는 Toto, Lag-Llama, TiRex, Sundial, MOMENT입니다.
 
 ### 베이스라인
+
+다섯 방법의 동작과 설정은 [베이스라인 README](src/tsfm_lab/baselines/README.md)에, 구현은 [forecasters.py](src/tsfm_lab/baselines/forecasters.py)에 있습니다.
 
 | 방법 | 하는 일 | 적합 필요 |
 |---|---|---|
@@ -229,15 +231,15 @@ uv run python -m tsfm_lab.experiments.plot
 
 | 방법 | 종류 | 상대 MASE (점 예측) | 상대 WQL (확률 예측) |
 |---|---|---:|---:|
-| Seasonal Naive | 베이스라인 | 1.000 | 1.000 |
-| Naive | 베이스라인 | 0.962 | 0.783 |
-| AutoETS | 베이스라인 | 1.047 | 발산 |
-| AutoTheta | 베이스라인 | 0.633 | 0.501 |
-| AutoARIMA | 베이스라인 | 0.925 | 0.665 |
-| Chronos-Bolt (small) | TSFM | 0.709 | 0.485 |
-| TimesFM 2.5 (200M) | TSFM | 0.676 | 0.420 |
-| Moirai 1.1-R (small) | TSFM | 0.860 | 0.578 |
-| TTM r2 | TSFM | 0.909 | 없음 (점 예측만 냄) |
+| [Seasonal Naive](src/tsfm_lab/baselines/) | 베이스라인 | 1.000 | 1.000 |
+| [Naive](src/tsfm_lab/baselines/) | 베이스라인 | 0.962 | 0.783 |
+| [AutoETS](src/tsfm_lab/baselines/) | 베이스라인 | 1.047 | 발산 |
+| [AutoTheta](src/tsfm_lab/baselines/) | 베이스라인 | 0.633 | 0.501 |
+| [AutoARIMA](src/tsfm_lab/baselines/) | 베이스라인 | 0.925 | 0.665 |
+| [Chronos-Bolt (small)](src/tsfm_lab/models/chronos/) | TSFM | 0.709 | 0.485 |
+| [TimesFM 2.5 (200M)](src/tsfm_lab/models/timesfm/) | TSFM | 0.676 | 0.420 |
+| [Moirai 1.1-R (small)](src/tsfm_lab/models/moirai/) | TSFM | 0.860 | 0.578 |
+| [TTM r2](src/tsfm_lab/models/ttm/) | TSFM | 0.909 | 없음 (점 예측만 냄) |
 
 읽을 때 알아 둘 점입니다.
 

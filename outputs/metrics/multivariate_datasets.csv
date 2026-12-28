@@ -1,0 +1,71 @@
+model,method,input,dataset,tasks,mase,rel_mase,rel_wql
+moirai,moirai,대상 변수만,huawei_requests,4,1.59284,1.33899,1.45681
+moirai,moirai,대상 변수만,bitbrains_fast_storage,1,0.788981,0.837909,0.450564
+moirai,moirai,대상 변수만,bitbrains_rnd,1,3.6756,0.942306,0.449345
+moirai,moirai,대상 변수만,bizitobs_l2c,1,0.317211,0.244033,0.250159
+moirai,moirai,대상 변수만,bizitobs_service,1,2.43055,1.71411,0.728834
+moirai,moirai,대상 변수만,bizitobs_application,1,3.02935,1.03464,0.650861
+moirai,moirai,대상 변수만,boomlet,32,0.946421,0.758901,0.617509
+moirai@mv,moirai,같은 묶음의 변수,huawei_requests,4,1.31066,1.1208,1.19876
+moirai@mv,moirai,같은 묶음의 변수,bitbrains_fast_storage,1,0.789684,0.838656,0.450501
+moirai@mv,moirai,같은 묶음의 변수,bitbrains_rnd,1,3.67634,0.942495,0.451858
+moirai@mv,moirai,같은 묶음의 변수,bizitobs_l2c,1,0.303784,0.233703,0.242815
+moirai@mv,moirai,같은 묶음의 변수,bizitobs_service,1,2.46868,1.741,0.861469
+moirai@mv,moirai,같은 묶음의 변수,bizitobs_application,1,4.05956,1.38649,0.694375
+moirai@mv,moirai,같은 묶음의 변수,boomlet,32,0.93785,0.752279,0.608778
+moirai@mvshuffle,moirai,다른 묶음의 변수,huawei_requests,4,1.33804,1.13555,1.17918
+moirai@mvshuffle,moirai,다른 묶음의 변수,bitbrains_fast_storage,1,0.773808,0.821795,0.453549
+moirai@mvshuffle,moirai,다른 묶음의 변수,bitbrains_rnd,1,3.66351,0.939208,0.410251
+moirai@mvshuffle,moirai,다른 묶음의 변수,bizitobs_l2c,1,0.32674,0.251364,0.256454
+moirai@mvshuffle,moirai,다른 묶음의 변수,bizitobs_service,1,2.22576,1.56968,0.815559
+moirai@mvshuffle,moirai,다른 묶음의 변수,bizitobs_application,1,3.41754,1.16722,0.818166
+moirai@mvshuffle,moirai,다른 묶음의 변수,boomlet,32,0.938007,0.752909,0.609484
+moirai@seed1,moirai,대상 변수만 (시드 변경),huawei_requests,4,1.59056,1.33615,1.46504
+moirai@seed1,moirai,대상 변수만 (시드 변경),bitbrains_fast_storage,1,0.787456,0.83629,0.450714
+moirai@seed1,moirai,대상 변수만 (시드 변경),bitbrains_rnd,1,3.67414,0.941932,0.453721
+moirai@seed1,moirai,대상 변수만 (시드 변경),bizitobs_l2c,1,0.318258,0.244838,0.251317
+moirai@seed1,moirai,대상 변수만 (시드 변경),bizitobs_service,1,2.44428,1.7238,0.727668
+moirai@seed1,moirai,대상 변수만 (시드 변경),bizitobs_application,1,3.00968,1.02792,0.641567
+moirai@seed1,moirai,대상 변수만 (시드 변경),boomlet,32,0.946464,0.757837,0.616981
+moirai@mv8,moirai,같은 묶음의 변수 (최대 8개),huawei_requests,4,1.28806,1.10465,1.19589
+moirai@mv8,moirai,같은 묶음의 변수 (최대 8개),bitbrains_fast_storage,1,0.788149,0.837026,0.448112
+moirai@mv8,moirai,같은 묶음의 변수 (최대 8개),bitbrains_rnd,1,3.67334,0.941727,0.453875
+moirai@mv8,moirai,같은 묶음의 변수 (최대 8개),bizitobs_l2c,1,0.30055,0.231215,0.23598
+moirai@mv8,moirai,같은 묶음의 변수 (최대 8개),bizitobs_service,1,2.46554,1.73879,0.858187
+moirai@mv8,moirai,같은 묶음의 변수 (최대 8개),bizitobs_application,1,4.01843,1.37245,0.694604
+moirai@mv8,moirai,같은 묶음의 변수 (최대 8개),boomlet,32,0.939269,0.756283,0.611385
+moirai@mvshuffle8,moirai,다른 묶음의 변수 (최대 8개),huawei_requests,4,1.37,1.1396,1.2001
+moirai@mvshuffle8,moirai,다른 묶음의 변수 (최대 8개),bitbrains_fast_storage,1,0.774421,0.822446,0.453576
+moirai@mvshuffle8,moirai,다른 묶음의 변수 (최대 8개),bitbrains_rnd,1,3.66438,0.939429,0.411229
+moirai@mvshuffle8,moirai,다른 묶음의 변수 (최대 8개),bizitobs_l2c,1,0.339124,0.260891,0.262702
+moirai@mvshuffle8,moirai,다른 묶음의 변수 (최대 8개),bizitobs_service,1,2.20836,1.55742,0.815683
+moirai@mvshuffle8,moirai,다른 묶음의 변수 (최대 8개),bizitobs_application,1,3.4506,1.17851,0.822093
+moirai@mvshuffle8,moirai,다른 묶음의 변수 (최대 8개),boomlet,32,0.943728,0.762107,0.618672
+toto,toto,대상 변수만,huawei_requests,4,1.00266,0.86569,0.795494
+toto,toto,대상 변수만,bitbrains_fast_storage,1,0.624246,0.662958,0.408325
+toto,toto,대상 변수만,bitbrains_rnd,1,3.60081,0.923132,0.384725
+toto,toto,대상 변수만,bizitobs_l2c,1,0.287445,0.221133,0.2251
+toto,toto,대상 변수만,bizitobs_service,1,1.26478,0.891969,0.365997
+toto,toto,대상 변수만,bizitobs_application,1,2.25354,0.769669,0.492874
+toto,toto,대상 변수만,boomlet,32,0.576749,0.54233,0.450651
+toto@mv,toto,같은 묶음의 변수,huawei_requests,4,0.975276,0.8446,0.757282
+toto@mv,toto,같은 묶음의 변수,bitbrains_fast_storage,1,0.624503,0.663231,0.40979
+toto@mv,toto,같은 묶음의 변수,bitbrains_rnd,1,3.60294,0.923678,0.382439
+toto@mv,toto,같은 묶음의 변수,bizitobs_l2c,1,0.268259,0.206373,0.212689
+toto@mv,toto,같은 묶음의 변수,bizitobs_service,1,1.30636,0.921293,0.379751
+toto@mv,toto,같은 묶음의 변수,bizitobs_application,1,2.29983,0.785482,0.50401
+toto@mv,toto,같은 묶음의 변수,boomlet,32,0.566355,0.531868,0.44296
+toto@mvshuffle,toto,다른 묶음의 변수,huawei_requests,4,0.977777,0.846347,0.763527
+toto@mvshuffle,toto,다른 묶음의 변수,bitbrains_fast_storage,1,0.626351,0.665194,0.408597
+toto@mvshuffle,toto,다른 묶음의 변수,bitbrains_rnd,1,3.61168,0.925918,0.390354
+toto@mvshuffle,toto,다른 묶음의 변수,bizitobs_l2c,1,0.298246,0.229443,0.234749
+toto@mvshuffle,toto,다른 묶음의 변수,bizitobs_service,1,1.27871,0.901794,0.373704
+toto@mvshuffle,toto,다른 묶음의 변수,bizitobs_application,1,2.28468,0.780307,0.490271
+toto@mvshuffle,toto,다른 묶음의 변수,boomlet,32,0.572468,0.538661,0.449015
+toto@seed1,toto,대상 변수만 (시드 변경),huawei_requests,4,1.00178,0.865054,0.796105
+toto@seed1,toto,대상 변수만 (시드 변경),bitbrains_fast_storage,1,0.623341,0.661997,0.410623
+toto@seed1,toto,대상 변수만 (시드 변경),bitbrains_rnd,1,3.59517,0.921686,0.385557
+toto@seed1,toto,대상 변수만 (시드 변경),bizitobs_l2c,1,0.286629,0.220505,0.225303
+toto@seed1,toto,대상 변수만 (시드 변경),bizitobs_service,1,1.26438,0.891685,0.366057
+toto@seed1,toto,대상 변수만 (시드 변경),bizitobs_application,1,2.25308,0.769514,0.500672
+toto@seed1,toto,대상 변수만 (시드 변경),boomlet,32,0.57615,0.54227,0.451115

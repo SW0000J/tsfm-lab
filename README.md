@@ -223,6 +223,13 @@ uv run python -m tsfm_lab.experiments.plot_sizes
 uv run python -m tsfm_lab.experiments.run_forecast --model auto_theta --context 512
 uv run python -m tsfm_lab.experiments.evaluate_contexts
 uv run python -m tsfm_lab.experiments.plot_contexts
+
+# 9. 다변량 입력 비교 (모델과 변수의 최대 개수는 configs/experiment.yaml의 multivariate)
+.venv-moirai/Scripts/python.exe -m tsfm_lab.experiments.run_forecast --model moirai --multivariate
+.venv-moirai/Scripts/python.exe -m tsfm_lab.experiments.run_forecast --model moirai --shuffle-covariates
+.venv-toto/Scripts/python.exe -m tsfm_lab.experiments.run_forecast --model toto --multivariate --max-memory 0.8
+uv run python -m tsfm_lab.experiments.evaluate_multivariate
+uv run python -m tsfm_lab.experiments.plot_multivariate
 ```
 
 - 3번은 `naive`, `auto_ets`, `auto_theta`, `auto_arima`에도 반복합니다. AutoTheta와 AutoARIMA는 CPU에서 각각 한 시간 이상 걸립니다.
@@ -230,6 +237,8 @@ uv run python -m tsfm_lab.experiments.plot_contexts
 - 5번은 일곱 데이터셋의 예측값이 모두 있는 방법만 평가하고, 없는 방법은 표 아래에 적습니다.
 - 7번의 `describe_weights`는 가중치를 불러와 파라미터 수와 리비전을 `outputs/metrics/weights/`에 적습니다. `--seed`는 표본을 뽑는 모델(Moirai)의 시드를 바꿔 `outputs/predictions/moirai@seed1/`에 따로 저장하며, `evaluate_sizes`가 시드에 따른 점수의 흔들림을 재는 데 씁니다.
 - 8번의 `--context`는 모델에 넣는 과거 값의 개수만 바꿔 `outputs/predictions/timesfm@ctx1024/`에 따로 저장합니다. 평가 구간과 MASE의 분모는 바뀌지 않습니다. `evaluate_contexts`는 짝 비교를 여러 번 해서 약 15분 걸립니다.
+- 9번의 `--multivariate`는 대상 변수와 같은 묶음의 다른 변수를 함께 넣어 `outputs/predictions/moirai@mv/`에 저장합니다. `--shuffle-covariates`는 대조용으로 다른 묶음의 변수를 넣어 `moirai@mvshuffle/`에 저장합니다. `--max-variates 8`을 주면 설정 대신 그 개수를 쓰고 `moirai@mv8/`처럼 이름에 개수를 붙입니다. Toto는 `--seed 1` 실행도 필요합니다.
+- `--max-memory 0.8`은 그 실행이 쓸 수 있는 메모리를 전체의 80%로 제한합니다. 넘겨서 할당하려 하면 오류로 끝납니다. Toto에 여러 변수를 넣으면 메모리를 많이 써서 넣은 옵션이고, 모든 실행에 쓸 수 있습니다.
 
 ## 진행 순서
 
@@ -242,10 +251,11 @@ uv run python -m tsfm_lab.experiments.plot_contexts
 | 5 | 모델별 래퍼 구현 | 완료 |
 | 6 | 전체 비교 실험과 결과 표 | 완료 (1단계, CPU) |
 | 7 | 모델별 README의 구조 해설 | 완료 (설치된 코드 기준) |
-| 8 | 2단계: 전체 데이터, 다변량 평가, 추가 모델 | 예정 |
+| 8 | 2단계: 전체 데이터, 추가 모델 | 예정 |
 | 9 | 모델 간 설계 차이 정리 | 완료 ([docs/model-comparison.md](docs/model-comparison.md)) |
 | 10 | 가중치 크기별 비교 | 완료 (Chronos-Bolt 네 크기, Moirai 1.1-R 세 크기) |
 | 11 | 입력 길이별 비교 | 완료 (TSFM 다섯 개와 AutoTheta, 512 ~ 4,096개) |
+| 12 | 다변량 입력 비교 | 완료 (Moirai 1.1-R과 Toto 1.0, 변수 최대 4개) |
 
 ## 결과
 
@@ -331,6 +341,28 @@ Chronos-Bolt와 Moirai 1.1-R은 크기가 다른 가중치가 공개돼 있어, 
 
 주기 단위별 짝 비교와 예측 시간은 [입력 길이별 보고서](outputs/reports/contexts.md)에, 모델별 해석은 각 모델 문서의 "입력 길이별 결과"에 있습니다.
 
+### 다변량 입력 결과
+
+평가 규약은 변수를 하나씩 따로 넣습니다. Moirai 1.1-R과 Toto 1.0은 여러 변수를 한 번에 받을 수 있어, 대상 변수와 같은 묶음(같은 가상 머신, 같은 서비스, 같은 데이터센터)의 다른 변수를 함께 넣어 실행했습니다. 평가 구간, 지표, 입력 길이 512는 위의 결과 표와 같고, 점수는 대상 변수의 예측에만 매깁니다. 한 번에 넣는 변수는 대상 변수를 포함해 최대 4개입니다.
+
+함께 넣은 변수의 정보가 쓰였는지 가리려고 대조 실행을 두 가지 했습니다. 하나는 같은 개수의 변수를 **다른 묶음**에서 가져와 넣은 것이고, 다른 하나는 대상 변수만 넣고 시드만 바꾼 것입니다. 칸의 값은 상대 MASE / 상대 WQL입니다.
+
+| 방법 | 대상 변수만 | 같은 묶음의 변수 | 다른 묶음의 변수 | 대상 변수만 (시드 변경) |
+|---|---:|---:|---:|---:|
+| [Moirai 1.1-R (small)](src/tsfm_lab/models/moirai/) | **0.860 / 0.578** | 0.870 / 0.578 | 0.844 / 0.583 | 0.859 / 0.579 |
+| [Toto 1.0 (151M)](src/tsfm_lab/models/toto/) | **0.639 / 0.420** | 0.634 / 0.416 | 0.643 / 0.421 | 0.639 / 0.421 |
+
+![다변량 입력의 짝 비교](outputs/figures/multivariate_ratios.png)
+
+- **전체로 보면 두 모델 모두 차이가 있다고 말할 수 없습니다.** 대상 변수만 넣은 결과와 같은 평가 구간끼리 비교한 MASE의 비가 Moirai 1.1-R은 1.011(95% 범위 0.951 ~ 1.061), Toto 1.0은 0.992(0.982 ~ 1.000)입니다. WQL의 비도 두 모델 모두 범위가 1을 포함합니다.
+- **Toto 1.0은 변수 4개를 넣은 구간에서 3.7% 나아졌고, 다른 묶음의 변수로는 나아지지 않았습니다.** 이 구간(1,820개)의 MASE의 비가 같은 묶음 0.963(0.944 ~ 0.981), 다른 묶음 1.003(0.981 ~ 1.026)입니다. 시드만 바꿨을 때의 흔들림(0.999, 0.996 ~ 1.002)보다 큽니다. 데이터셋으로는 `bizitobs_l2c`와 `boomlet`에서 나온 차이입니다.
+- **Moirai 1.1-R이 `huawei_requests`에서 얻은 16%는 함께 넣은 변수의 내용과 무관합니다.** 같은 묶음의 변수를 넣으면 MASE의 비가 0.837(0.791 ~ 0.883)인데, 다른 묶음의 변수를 넣어도 0.848(0.807 ~ 0.890)입니다. 두 실행끼리 비교하면 차이가 없습니다(0.987, 0.937 ~ 1.042). 변수를 더 넣는 것만으로 예측이 달라지는 이유는 확인하지 않았습니다.
+- **변수가 둘뿐인 묶음에서는 나아지지 않았습니다.** `bitbrains` 두 데이터셋은 두 모델 모두 비가 1.000 ~ 1.001이고, `bizitobs_service`는 Toto 1.0의 MASE가 3.3%(1.033, 1.015 ~ 1.053), Moirai 1.1-R의 WQL이 18%(1.182, 1.090 ~ 1.280) 나빠졌습니다.
+- **예측 시간은 약 3배입니다.** Moirai 1.1-R은 139초에서 419초, Toto 1.0은 2,691초에서 7,580초가 됐습니다.
+- 위의 결과 표는 바꾸지 않았습니다. 변수의 상한은 처음에 8개로 정했는데, Toto 1.0이 8개에서 약 4.3시간으로 추정돼 조합당 3시간 기준에 따라 4개로 낮췄습니다. Moirai 1.1-R은 8개로도 실행했고 4개와 차이가 없었습니다(MASE의 비 0.995, 0.988 ~ 1.003).
+
+데이터셋별, 변수 개수별 짝 비교는 [다변량 보고서](outputs/reports/multivariate.md)에, 모델별 해석은 [Moirai](src/tsfm_lab/models/moirai/README.md)와 [Toto](src/tsfm_lab/models/toto/README.md) 문서의 "다변량 입력 결과"에 있습니다.
+
 ### 방법별 예측 그림
 
 방법 10종과 크기만 다른 가중치 5종, 데이터셋 7종의 조합마다 그림이 하나씩 있습니다. 위치는 `outputs/figures/forecasts/<방법>/<데이터셋>.png`입니다. 같은 데이터셋이면 어느 방법의 그림이든 같은 구간 여섯 개를 같은 세로축으로 그리므로, 두 그림을 나란히 놓고 같은 자리의 칸끼리 비교할 수 있습니다.
@@ -381,6 +413,11 @@ Chronos-Bolt와 Moirai 1.1-R은 크기가 다른 가중치가 공개돼 있어, 
 | [outputs/metrics/contexts_datasets.csv](outputs/metrics/contexts_datasets.csv) | 방법, 입력 길이, 데이터셋별 점수 | `evaluate_contexts` |
 | [outputs/metrics/contexts_pairs.csv](outputs/metrics/contexts_pairs.csv) | 두 입력 길이의 점수 비와 95% 범위 | `evaluate_contexts` |
 | [outputs/figures/context_scores.png](outputs/figures/context_scores.png) | 입력 길이와 상대 점수의 관계 | `plot_contexts` |
+| [outputs/reports/multivariate.md](outputs/reports/multivariate.md) | 다변량 입력의 표, 대상 변수만 넣은 결과와의 짝 비교(전체, 데이터셋별, 변수 개수별) | `evaluate_multivariate` |
+| [outputs/metrics/multivariate.csv](outputs/metrics/multivariate.csv) | 방법과 넣은 변수의 종류별 전체 점수, 예측 시간 | `evaluate_multivariate` |
+| [outputs/metrics/multivariate_datasets.csv](outputs/metrics/multivariate_datasets.csv) | 방법, 넣은 변수의 종류, 데이터셋별 점수 | `evaluate_multivariate` |
+| [outputs/metrics/multivariate_pairs.csv](outputs/metrics/multivariate_pairs.csv) | 두 실행의 점수 비와 95% 범위 | `evaluate_multivariate` |
+| [outputs/figures/multivariate_ratios.png](outputs/figures/multivariate_ratios.png) | 다변량 입력의 점수 비와 95% 범위 | `plot_multivariate` |
 | [outputs/figures/forecast_examples.png](outputs/figures/forecast_examples.png) | 데이터셋마다 평가 구간 하나의 실제 값과 예측 | `plot` |
 | [outputs/figures/forecasts/](outputs/figures/forecasts/) | 방법 × 데이터셋마다 그림 하나. 평가 구간 여섯 개의 실제 값, 예측, 80% 구간, 구간별 MASE | `plot_forecasts` |
 

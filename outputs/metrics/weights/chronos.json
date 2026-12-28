@@ -1,0 +1,6 @@
+{
+  "model": "chronos",
+  "weights": "amazon/chronos-bolt-small",
+  "revision": "a910a04544e1ca518777f0ebc30f0ca2a0ea08bb",
+  "parameters": 47718016
+}

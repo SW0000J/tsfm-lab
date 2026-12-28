@@ -1,0 +1,3 @@
+model,seed,mase_ratio,mase_low,mase_high,wql_ratio,wql_low,wql_high,windows,win_rate,tie_rate
+moirai,1,0.999509,0.997271,1.00144,1.00049,0.997924,1.00383,4194,0.516691,0.00643777
+moirai,2,1.00087,0.997521,1.00362,0.999719,0.996902,1.00282,4194,0.504292,0.00691464

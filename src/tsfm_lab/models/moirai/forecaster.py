@@ -6,7 +6,13 @@ from uni2ts.model.moirai import MoiraiForecast, MoiraiModule
 
 from tsfm_lab.common.interface import ForecastRequest
 
-WEIGHTS = "Salesforce/moirai-1.1-R-small"
+# 크기별 가중치. 크기를 적지 않은 이름("moirai")은 DEFAULT를 뜻한다.
+VARIANTS = {
+    "small": "Salesforce/moirai-1.1-R-small",
+    "base": "Salesforce/moirai-1.1-R-base",
+    "large": "Salesforce/moirai-1.1-R-large",
+}
+DEFAULT = "small"
 NUM_SAMPLES = 100
 # 패치 크기를 자동으로 고르게 하면("auto") 과거의 마지막 구간을 검증에 써서
 # 입력 길이 + 예측 길이만큼의 과거가 필요하다. 다른 모델과 같은 입력 길이를 주기
@@ -15,16 +21,16 @@ PATCH_SIZE = 32
 
 
 class MoiraiForecaster:
-    name = "moirai"
-    weights = WEIGHTS
     probabilistic = True
     kind = "tsfm"
 
-    def __init__(self) -> None:
-        self.module = MoiraiModule.from_pretrained(WEIGHTS)
+    def __init__(self, variant: str = DEFAULT, seed: int = 0) -> None:
+        self.name = "moirai" if variant == DEFAULT else f"moirai-{variant}"
+        self.weights = VARIANTS[variant]
+        self.module = MoiraiModule.from_pretrained(self.weights)
         self.models: dict[tuple[int, int], MoiraiForecast] = {}
         # 표본으로 분위수를 구하므로 난수를 고정해야 결과가 다시 나온다.
-        torch.manual_seed(0)
+        torch.manual_seed(seed)
 
     def _model(self, context: int, horizon: int) -> MoiraiForecast:
         key = (context, horizon)
@@ -62,5 +68,5 @@ class MoiraiForecaster:
         return quantiles.transpose(1, 0, 2)
 
 
-def build() -> MoiraiForecaster:
-    return MoiraiForecaster()
+def build(variant: str = DEFAULT, seed: int = 0) -> MoiraiForecaster:
+    return MoiraiForecaster(variant, seed)

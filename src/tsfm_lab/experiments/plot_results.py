@@ -26,8 +26,13 @@ NAMES = {
     "auto_theta": "AutoTheta",
     "auto_arima": "AutoARIMA",
     "chronos": "Chronos-Bolt (small)",
+    "chronos-tiny": "Chronos-Bolt (tiny)",
+    "chronos-mini": "Chronos-Bolt (mini)",
+    "chronos-base": "Chronos-Bolt (base)",
     "timesfm": "TimesFM 2.5 (200M)",
     "moirai": "Moirai 1.1-R (small)",
+    "moirai-base": "Moirai 1.1-R (base)",
+    "moirai-large": "Moirai 1.1-R (large)",
     "ttm": "TTM r2",
     "toto": "Toto 1.0 (151M)",
 }

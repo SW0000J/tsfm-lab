@@ -118,6 +118,18 @@ def relative_scores(tasks: pd.DataFrame, reference: str) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def overall_scores(per_dataset: pd.DataFrame) -> pd.DataFrame:
+    """데이터셋별 상대 점수를 방법마다 기하평균한다."""
+    return (
+        per_dataset.groupby("model", sort=False)
+        .agg(
+            rel_mase=("rel_mase", lambda s: geometric_mean(s.tolist())),
+            rel_wql=("rel_wql", lambda s: geometric_mean(s.tolist())),
+        )
+        .reset_index()
+    )
+
+
 def main() -> None:
     cfg = load_yaml("experiment.yaml")
     datasets = dataset_names()
@@ -133,15 +145,7 @@ def main() -> None:
         [row for m in models for d in datasets for row in evaluate_dataset(m, d, cfg)]
     )
     per_dataset = relative_scores(tasks, cfg["reference"])
-    overall = (
-        per_dataset.groupby("model", sort=False)
-        .agg(
-            rel_mase=("rel_mase", lambda s: geometric_mean(s.tolist())),
-            rel_wql=("rel_wql", lambda s: geometric_mean(s.tolist())),
-        )
-        .reset_index()
-        .merge(run_info(models), on="model")
-    )
+    overall = overall_scores(per_dataset).merge(run_info(models), on="model")
 
     METRIC_DIR.mkdir(parents=True, exist_ok=True)
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
@@ -198,14 +202,7 @@ def main() -> None:
     if excluded:
         # 일부 모델의 사전학습 데이터와 성격이 같은 데이터셋을 빼고 전체 점수를 다시 구한다.
         kept = per_dataset[~per_dataset["dataset"].isin(excluded)]
-        partial = (
-            kept.groupby("model", sort=False)
-            .agg(
-                rel_mase=("rel_mase", lambda s: geometric_mean(s.tolist())),
-                rel_wql=("rel_wql", lambda s: geometric_mean(s.tolist())),
-            )
-            .loc[models]
-        )
+        partial = overall_scores(kept).set_index("model").loc[models]
         partial.to_csv(METRIC_DIR / "overall_excluded.csv", float_format="%.6g")
         report += [
             f"## {', '.join(excluded)}을 뺀 전체 점수",

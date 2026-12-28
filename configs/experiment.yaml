@@ -41,3 +41,19 @@ models: [chronos, timesfm, moirai, ttm, toto]
 # 전체 점수를 한 번 더 구할 때 빼는 데이터셋. BOOMLET은 Toto의 사전학습 데이터와
 # 같은 회사의 같은 종류 메트릭이어서, 이 데이터셋이 순위에 주는 영향을 따로 본다.
 sensitivity_exclude: [boomlet]
+
+# 같은 계열에서 크기만 다른 가중치. 작은 것부터 적는다. 크기를 적지 않은 이름은
+# models에서 쓰는 기본 크기다. 메인 결과 표에는 넣지 않고 evaluate_sizes가 따로 비교한다.
+# 평가 결과를 보고 크기를 골라 models에 올리면 평가 데이터에 맞춰 설정을 고르는 것이 된다.
+size_variants:
+  chronos: [chronos-tiny, chronos-mini, chronos, chronos-base]
+  moirai: [moirai, moirai-base, moirai-large]
+
+# 표본을 뽑아 분위수를 구하는 모델은 시드에 따라 점수가 조금 달라진다. 이 폭보다 작은
+# 크기 간 차이는 차이로 읽지 않는다. 기본 시드(0)의 결과와 아래 시드의 결과를 비교한다.
+seed_check:
+  model: moirai
+  seeds: [1, 2]
+
+# 크기 간 점수 비의 신뢰구간을 구할 때 평가 구간을 다시 뽑는 횟수.
+bootstrap_samples: 2000

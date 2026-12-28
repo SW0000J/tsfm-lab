@@ -89,6 +89,7 @@ Chronos-Bolt는 과거 값을 16개씩 묶은 패치(patch)로 받아, T5 인코
 
 - **분위수 9개를 직접 낸다.** 표본을 뽑지 않으므로 같은 입력이면 항상 같은 결과가 나온다.
 - **점 예측**은 0.5 분위수(중앙값)다. 패키지가 `mean`이라는 이름으로 돌려주는 값도 실제로는 중앙값이다.
+- **분위수의 순서가 뒤집힐 수 있다.** 분위수 9개는 서로 독립된 출력이고, 낮은 분위수가 높은 분위수보다 크지 않게 맞추는 처리가 코드에 없다. 정렬하지 않고 저장한 예측값에서는 이웃한 분위수 쌍의 1.8%가 뒤집혀 있었다(직접 실행). 그래서 래퍼가 시점마다 분위수를 크기순으로 다시 늘어놓는다.
 - **학습하지 않은 분위수**를 요청하면 9개 분위수 사이를 선형 보간한다. 0.1 미만이나 0.9 초과는 외삽하지 않고 0.1 또는 0.9 분위수 값으로 고정한다.
 - **64개 시점보다 긴 예측**은 자기회귀로 만든다. 첫 64개 시점을 낸 뒤, 입력을 9개로 복제해 각각의 끝에 분위수 예측 하나씩을 붙이고 다시 모델에 넣는다. 그러면 경로 81개(9×9)가 나오고, 여기서 다시 분위수 9개를 구한다. 이 과정에서 배치 크기가 9배로 늘어난다.
 
@@ -139,7 +140,9 @@ uv pip install --python .venv-chronos/Scripts/python.exe -e . -r src/tsfm_lab/mo
 
 Linux와 macOS에서는 `.venv-chronos/bin/python`을 쓴다. 가중치는 처음 실행할 때 Hugging Face 캐시(저장소 밖)에 내려받는다.
 
-래퍼([forecaster.py](forecaster.py))는 `BaseChronosPipeline.predict_quantiles`에 과거 값과 분위수를 넘기고, 결과의 축 순서만 `[시계열, 분위수, 예측 길이]`로 바꾼다.
+래퍼([forecaster.py](forecaster.py))는 `BaseChronosPipeline.predict_quantiles`에 과거 값과 분위수를 넘기고, 결과의 축 순서를 `[시계열, 분위수, 예측 길이]`로 바꾼 뒤, 시점마다 분위수를 크기순으로 정렬한다.
+
+정렬을 넣으면서 점수가 달라진 정도는 다음과 같다. 정렬 전후로 전체 상대 MASE는 0.7093으로 같고, 전체 상대 WQL은 0.4854에서 0.4853으로 바뀌었다. 소수 셋째 자리까지 적은 표에서는 `bitbrains_fast_storage`의 상대 WQL만 0.462에서 0.461로 바뀐다.
 
 확인한 환경은 Windows 11, CPU(GPU 없음), Python 3.12다. 설치하면서 고친 것은 없다.
 
@@ -151,14 +154,14 @@ Linux와 macOS에서는 `.venv-chronos/bin/python`을 쓴다. 가중치는 처�
 |---|---:|---:|
 | 전체 (기하평균) | 0.709 | 0.485 |
 | huawei_requests | 0.995 | 1.000 |
-| bitbrains_fast_storage | 0.725 | 0.462 |
+| bitbrains_fast_storage | 0.725 | 0.461 |
 | bitbrains_rnd | 0.924 | 0.390 |
 | bizitobs_l2c | 0.222 | 0.232 |
 | bizitobs_service | 1.165 | 0.530 |
 | bizitobs_application | 0.859 | 0.546 |
 | boomlet | 0.610 | 0.525 |
 
-평가 구간 4,290개를 CPU에서 33.5초에 예측했다(구간당 약 7.8밀리초). 전체 비교는 [outputs/reports/results.md](../../../../outputs/reports/results.md)에 있다.
+평가 구간 4,290개를 CPU에서 16.4초에 예측했다(구간당 약 3.8밀리초). 전체 비교는 [outputs/reports/results.md](../../../../outputs/reports/results.md)에 있다.
 
 ## 다른 모델과의 차이
 

@@ -30,7 +30,7 @@
 | auto_ets       | 발산   |             1.771 | 발산                     | 발산            |          0.208 |              2.131 |                  0.929 |     0.904 |
 | auto_theta     | 0.501  |             1.269 | 0.767                    | 0.585           |          0.231 |              0.299 |                  0.218 |     0.925 |
 | auto_arima     | 0.665  |             1.541 | 0.641                    | 0.551           |          0.223 |              0.702 |                  0.896 |     0.757 |
-| chronos        | 0.485  |             1     | 0.462                    | 0.390           |          0.232 |              0.53  |                  0.546 |     0.525 |
+| chronos        | 0.485  |             1     | 0.461                    | 0.390           |          0.232 |              0.53  |                  0.546 |     0.525 |
 | timesfm        | 0.420  |             0.754 | 0.421                    | 0.375           |          0.23  |              0.443 |                  0.394 |     0.48  |
 | moirai         | 0.578  |             1.457 | 0.451                    | 0.449           |          0.25  |              0.729 |                  0.651 |     0.618 |
 | ttm            |        |                   |                          |                 |                |                    |                        |           |
@@ -45,7 +45,7 @@
 | auto_ets       | baseline |                                       |      4290 |     526.9 |           122.8 |
 | auto_theta     | baseline |                                       |      4290 |    8490   |          1979   |
 | auto_arima     | baseline |                                       |      4290 |   20609.4 |          4804   |
-| chronos        | tsfm     | amazon/chronos-bolt-small             |      4290 |      33.5 |             7.8 |
+| chronos        | tsfm     | amazon/chronos-bolt-small             |      4290 |      16.4 |             3.8 |
 | timesfm        | tsfm     | google/timesfm-2.5-200m-pytorch       |      4290 |     726   |           169.2 |
 | moirai         | tsfm     | Salesforce/moirai-1.1-R-small         |      4290 |     301.7 |            70.3 |
 | ttm            | tsfm     | ibm-granite/granite-timeseries-ttm-r2 |      4290 |       3.7 |             0.9 |

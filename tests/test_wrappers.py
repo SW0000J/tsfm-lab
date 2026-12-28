@@ -34,9 +34,10 @@ CLEAN_LIMIT = 0.1 * check.AMPLITUDE
 # 잡음을 더한 입력은 잡음의 평균 크기(표준편차 0.5일 때 약 0.40)보다 잘 맞힐 수 없다.
 # 그 1.5배를 상한으로 둔다.
 NOISE_LIMIT = 1.5 * check.NOISE_STD * np.sqrt(2 / np.pi)
-# 추세와 두 주기까지 맞히는 것을 확인한 모델. 2026-12-23 실행에서 Moirai 1.1-R small과
-# TTM r2는 이 두 입력의 오차가 1.0 ~ 1.4였다. 래퍼의 문제인지 모델의 한계인지 가르지
-# 못해 두 모델에는 이 조건을 걸지 않는다.
+# 추세와 두 주기까지 맞히는 것을 확인한 모델. Moirai 1.1-R small과 TTM r2는 이 두 입력의
+# 오차가 1.0 ~ 1.4다. 2026-12-28에 공식 예측 경로, 다른 설정, 다른 가중치와 비교해
+# 래퍼가 아니라 모델의 특성임을 확인했으므로 두 모델에는 이 조건을 걸지 않는다.
+# 비교한 수치는 두 모델의 README "합성 시계열 점검"에 있다.
 HANDLES_TREND = {"chronos", "timesfm", "toto"}
 
 
@@ -100,7 +101,7 @@ def test_noise_error_stays_near_noise_level(outcome):
 def test_trend_and_two_seasons_are_followed(outcome):
     model, result = outcome
     if model not in HANDLES_TREND:
-        pytest.skip(f"{model}: 이 입력을 맞히는 것을 확인하지 못한 모델")
+        pytest.skip(f"{model}: 이 입력의 오차가 큰 것이 모델의 특성으로 확인된 모델")
     assert result["mae"]["sine_trend"] < CLEAN_LIMIT, model
     assert result["mae"]["two_seasons"] < CLEAN_LIMIT, model
 

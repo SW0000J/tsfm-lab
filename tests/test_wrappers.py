@@ -153,6 +153,32 @@ def test_longer_context_is_used(model):
         assert result[length] > 1e-6, f"{model}: 입력 {length}의 앞쪽 절반을 쓰지 않음"
 
 
+@pytest.mark.wrappers
+@pytest.mark.parametrize("model", CONFIG.get("multivariate", {}).get("models", []))
+def test_companion_variables_are_used(model):
+    """동반 변수를 바꾸면 대상 변수의 예측이 달라져야 한다."""
+    python = python_of(model)
+    if python is None:
+        pytest.skip(f".venv-{model} 환경이 없음")
+    done = subprocess.run(
+        [str(python), str(ROOT / "tests" / "multivariate_check.py"), model],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=ROOT,
+        timeout=1800,
+        check=False,
+    )
+    lines = [line for line in done.stdout.splitlines() if line.startswith("RESULT ")]
+    assert lines, f"{model} 실행 실패:\n{done.stderr[-2000:]}"
+    result = json.loads(lines[-1][len("RESULT ") :])
+    assert result["shape"][1:] == [len(check.QUANTILES), 48], model
+    assert result["finite"], model
+    assert result["change_from_alone"] > 1e-6, model
+    assert result["change_between_companions"] > 1e-6, model
+
+
 def test_seasonal_naive_repeats_last_season():
     """기준 방법은 모델 없이 돌므로 기본 실행에 포함한다."""
     cases = check.make_cases()

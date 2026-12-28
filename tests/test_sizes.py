@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 from tsfm_lab.common.interface import split_name
-from tsfm_lab.experiments.evaluate_sizes import log_ratio
+from tsfm_lab.experiments.paired import log_ratio
 
 
 def test_split_name():

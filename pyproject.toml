@@ -32,3 +32,9 @@ ignore = ["E501"]
 
 [tool.commitizen]
 name = "cz_conventional_commits"
+
+[tool.pytest.ini_options]
+# 래퍼 시험은 모델을 불러와 몇 분이 걸리므로 기본 실행에서 뺀다.
+# 돌릴 때: uv run pytest -m wrappers
+addopts = "-m 'not wrappers'"
+markers = ["wrappers: 모델 전용 환경에서 예측 래퍼를 실제로 실행하는 느린 시험"]

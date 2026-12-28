@@ -181,6 +181,12 @@ def main() -> None:
 
     setup()
     scores = pd.read_csv(METRIC_DIR / "datasets.csv")
+    # 크기만 다른 가중치의 점수는 evaluate_sizes가 따로 적는다.
+    sizes = METRIC_DIR / "sizes_datasets.csv"
+    if sizes.exists():
+        extra = pd.read_csv(sizes)
+        extra = extra[~extra["model"].isin(scores["model"])]
+        scores = pd.concat([scores, extra], ignore_index=True)
     made = 0
     for dataset in args.datasets:
         windows = collect_windows(dataset, cfg)

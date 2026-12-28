@@ -1,0 +1,6 @@
+{
+  "model": "ttm",
+  "weights": "ibm-granite/granite-timeseries-ttm-r2",
+  "revision": "d6a79570cac0f33d526601cd3a0fc7c80a8f9a2f",
+  "parameters": 805280
+}

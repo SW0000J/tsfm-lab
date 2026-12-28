@@ -19,13 +19,19 @@ import numpy as np
 import pytest
 
 from tsfm_lab.common.data import load_yaml
-from tsfm_lab.common.interface import ForecastRequest, build_forecaster
+from tsfm_lab.common.interface import ForecastRequest, build_forecaster, split_name
 
 sys.path.insert(0, str(Path(__file__).parent))
 import wrapper_check as check  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-MODELS = load_yaml("experiment.yaml")["models"]
+CONFIG = load_yaml("experiment.yaml")
+# 메인 결과의 모델과, 크기만 다른 가중치를 모두 시험한다.
+MODELS = list(
+    dict.fromkeys(
+        [*CONFIG["models"], *(m for v in CONFIG["size_variants"].values() for m in v)]
+    )
+)
 CASES = ["sine", "sine_trend", "sine_noise", "two_seasons"]
 
 # 평균 절대 오차의 상한. 시계열의 진폭은 3이다.
@@ -44,7 +50,7 @@ HANDLES_TREND = {"chronos", "timesfm", "toto"}
 def python_of(model: str) -> Path | None:
     """모델 전용 환경의 Python. 환경이 없으면 None."""
     for relative in ("Scripts/python.exe", "bin/python"):
-        path = ROOT / f".venv-{model}" / relative
+        path = ROOT / f".venv-{split_name(model)[0]}" / relative
         if path.exists():
             return path
     return None
@@ -55,7 +61,7 @@ def outcome(request) -> tuple[str, dict]:
     model = request.param
     python = python_of(model)
     if python is None:
-        pytest.skip(f".venv-{model} 환경이 없음")
+        pytest.skip(f".venv-{split_name(model)[0]} 환경이 없음")
     done = subprocess.run(
         [str(python), str(ROOT / "tests" / "wrapper_check.py"), model],
         capture_output=True,
@@ -100,7 +106,8 @@ def test_noise_error_stays_near_noise_level(outcome):
 @pytest.mark.wrappers
 def test_trend_and_two_seasons_are_followed(outcome):
     model, result = outcome
-    if model not in HANDLES_TREND:
+    # 크기만 다른 가중치는 같은 계열의 조건을 따른다.
+    if split_name(model)[0] not in HANDLES_TREND:
         pytest.skip(f"{model}: 이 입력의 오차가 큰 것이 모델의 특성으로 확인된 모델")
     assert result["mae"]["sine_trend"] < CLEAN_LIMIT, model
     assert result["mae"]["two_seasons"] < CLEAN_LIMIT, model

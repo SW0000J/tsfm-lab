@@ -44,7 +44,7 @@ Time-Series Foundation Model(TSFM, 시계열 파운데이션 모델)을 하나�
 
 ## 대상 모델
 
-설계가 서로 다른 다섯 모델을 다룹니다. GPU 없이 CPU로 돌리므로 모델마다 작은 가중치를 골랐습니다. 모델 이름을 누르면 그 모델의 디렉토리(해설 README와 래퍼 코드)로 갑니다.
+설계가 서로 다른 다섯 모델을 다룹니다. GPU 없이 CPU로 돌리므로 모델마다 작은 가중치를 골랐습니다. Chronos와 Moirai는 다른 크기의 가중치도 따로 실행해 [크기별로 비교](#가중치-크기별-결과)했습니다. 모델 이름을 누르면 그 모델의 디렉토리(해설 README와 래퍼 코드)로 갑니다.
 
 | 모델 | 기관 | 사용한 가중치 | 파라미터 수 | 출력 | 해설 | 코드 |
 |---|---|---|---|---|---|---|
@@ -210,11 +210,19 @@ uv run python -m tsfm_lab.experiments.plot_results
 uv run python -m tsfm_lab.experiments.plot
 # 방법 × 데이터셋마다 실제 값과 예측값을 그린 그림 (예측값이 필요)
 uv run python -m tsfm_lab.experiments.plot_forecasts
+
+# 7. 가중치 크기별 비교 (크기 이름은 configs/experiment.yaml의 size_variants)
+.venv-chronos/Scripts/python.exe -m tsfm_lab.experiments.run_forecast --model chronos-base
+.venv-chronos/Scripts/python.exe -m tsfm_lab.experiments.describe_weights chronos-base
+.venv-moirai/Scripts/python.exe -m tsfm_lab.experiments.run_forecast --model moirai --seed 1
+uv run python -m tsfm_lab.experiments.evaluate_sizes
+uv run python -m tsfm_lab.experiments.plot_sizes
 ```
 
 - 3번은 `naive`, `auto_ets`, `auto_theta`, `auto_arima`에도 반복합니다. AutoTheta와 AutoARIMA는 CPU에서 각각 한 시간 이상 걸립니다.
 - `--limit 8`을 붙이면 데이터셋마다 구간 8개만 돌려 설치와 래퍼를 빠르게 확인합니다. 이때는 예측값을 저장하지 않습니다.
 - 5번은 일곱 데이터셋의 예측값이 모두 있는 방법만 평가하고, 없는 방법은 표 아래에 적습니다.
+- 7번의 `describe_weights`는 가중치를 불러와 파라미터 수와 리비전을 `outputs/metrics/weights/`에 적습니다. `--seed`는 표본을 뽑는 모델(Moirai)의 시드를 바꿔 `outputs/predictions/moirai@seed1/`에 따로 저장하며, `evaluate_sizes`가 시드에 따른 점수의 흔들림을 재는 데 씁니다.
 
 ## 진행 순서
 
@@ -229,6 +237,7 @@ uv run python -m tsfm_lab.experiments.plot_forecasts
 | 7 | 모델별 README의 구조 해설 | 완료 (설치된 코드 기준) |
 | 8 | 2단계: 입력 길이 비교, 전체 데이터, 추가 모델 | 예정 |
 | 9 | 모델 간 설계 차이 정리 | 완료 ([docs/model-comparison.md](docs/model-comparison.md)) |
+| 10 | 가중치 크기별 비교 | 완료 (Chronos-Bolt 네 크기, Moirai 1.1-R 세 크기) |
 
 ## 결과
 
@@ -253,7 +262,7 @@ uv run python -m tsfm_lab.experiments.plot_forecasts
 - AutoETS의 WQL은 Bitbrains 두 데이터셋에서 분위수 예측값이 실제 값의 범위를 크게 벗어나 `발산`으로 적었습니다. 점 예측(MASE)은 정상 범위입니다.
 - `bizitobs_l2c`는 모든 방법이 0.2 안팎입니다. 이 데이터셋에서 Seasonal Naive의 오차가 커서 생긴 값이며, 방법 간 차이는 작습니다.
 - 평가 대상은 표본입니다(Bitbrains는 데이터셋마다 시계열 100개, BOOMLET은 항목마다 변수 4개). 공개 순위표의 값과 직접 비교할 수 없습니다.
-- 모델 크기가 서로 다릅니다(81만 ~ 2억 3,100만 파라미터). 같은 크기끼리의 비교가 아닙니다.
+- 모델 크기가 서로 다릅니다(81만 ~ 2억 3,100만 파라미터). 같은 크기끼리의 비교가 아닙니다. 크기를 바꿔 본 결과는 아래 "가중치 크기별 결과"에 있습니다.
 - Toto는 Datadog의 관측 메트릭으로 사전학습했고, BOOMLET도 Datadog의 관측 메트릭입니다. 논문은 두 데이터가 서로 다른 환경에서 나와 겹치지 않는다고 적지만, 종류가 같은 데이터입니다. BOOMLET을 뺀 여섯 데이터셋의 상대 MASE는 Toto 0.657, TimesFM 2.5 0.693, Chronos-Bolt 0.727이고, 상대 WQL은 TimesFM 2.5 0.410, Toto 0.415입니다. 방법별 값은 [결과 보고서](outputs/reports/results.md)의 마지막 표에 있습니다.
 
 ### 전체 점수
@@ -266,9 +275,32 @@ uv run python -m tsfm_lab.experiments.plot_forecasts
 
 ![방법과 데이터셋별 상대 점수 표 그림](outputs/figures/dataset_scores.png)
 
+### 가중치 크기별 결과
+
+Chronos-Bolt와 Moirai 1.1-R은 크기가 다른 가중치가 공개돼 있어, 평가 규약을 그대로 두고 가중치만 바꿔 실행했습니다. 위의 결과 표에는 넣지 않았습니다. 평가 결과를 보고 크기를 골라 표에 올리면 평가 데이터에 맞춰 설정을 고르는 것이 되기 때문입니다.
+
+| 계열 | 크기 | 파라미터 수 | 상대 MASE | 상대 WQL | 구간당 예측 시간 (CPU) |
+|---|---|---:|---:|---:|---:|
+| [Chronos-Bolt](src/tsfm_lab/models/chronos/) | tiny | 865만 | 0.708 | 0.476 | 0.8밀리초 |
+| | mini | 2,124만 | 0.720 | 0.490 | 1.7밀리초 |
+| | small (결과 표의 크기) | 4,772만 | 0.709 | 0.485 | 3.8밀리초 |
+| | base | 2억 529만 | 0.745 | 0.482 | 13.3밀리초 |
+| [Moirai 1.1-R](src/tsfm_lab/models/moirai/) | small (결과 표의 크기) | 1,383만 | 0.860 | 0.578 | 33밀리초 |
+| | base | 9,136만 | 0.840 | 0.547 | 47밀리초 |
+| | large | 3억 1,097만 | 0.793 | 0.517 | 147밀리초 |
+
+![가중치의 크기와 상대 점수의 관계](outputs/figures/size_scores.png)
+
+- **Chronos-Bolt는 크기를 키워도 점수가 낮아지지 않았습니다.** 가장 큰 base와 가장 작은 tiny를 같은 평가 구간끼리 비교하면, 점수의 비가 MASE 1.052(95% 범위 0.979 ~ 1.128), WQL 1.012(0.970 ~ 1.054)로 범위가 1을 포함합니다.
+- **Moirai 1.1-R은 large가 small보다 정확합니다.** 비가 MASE 0.923(0.889 ~ 0.952), WQL 0.894(0.854 ~ 0.937)입니다. 시드만 바꿨을 때의 흔들림(0.4% 이내)보다 큽니다. base와 small의 차이는 범위가 1을 포함합니다.
+- **크기를 키운 Moirai large도 Chronos-Bolt tiny보다 점수가 높습니다.** 크기만으로 두 계열의 차이가 메워지지 않았습니다.
+- 일곱 개의 클라우드 메트릭 데이터셋에서 나온 결과이고, 크기별 가중치의 학습 조건이 같은지는 안내문으로 확인하지 못했습니다.
+
+짝 비교와 데이터셋별 값은 [크기별 보고서](outputs/reports/sizes.md)에, 크기를 비슷하게 맞춘 모델 간 비교는 [docs/model-comparison.md](docs/model-comparison.md)에 있습니다.
+
 ### 방법별 예측 그림
 
-방법 10종과 데이터셋 7종의 조합마다 그림이 하나씩 있습니다. 위치는 `outputs/figures/forecasts/<방법>/<데이터셋>.png`입니다. 같은 데이터셋이면 어느 방법의 그림이든 같은 구간 여섯 개를 같은 세로축으로 그리므로, 두 그림을 나란히 놓고 같은 자리의 칸끼리 비교할 수 있습니다.
+방법 10종과 크기만 다른 가중치 5종, 데이터셋 7종의 조합마다 그림이 하나씩 있습니다. 위치는 `outputs/figures/forecasts/<방법>/<데이터셋>.png`입니다. 같은 데이터셋이면 어느 방법의 그림이든 같은 구간 여섯 개를 같은 세로축으로 그리므로, 두 그림을 나란히 놓고 같은 자리의 칸끼리 비교할 수 있습니다.
 
 | 방법 | 그림 |
 |---|---|
@@ -282,6 +314,8 @@ uv run python -m tsfm_lab.experiments.plot_forecasts
 | Moirai 1.1-R | [moirai/](outputs/figures/forecasts/moirai/) |
 | TTM r2 | [ttm/](outputs/figures/forecasts/ttm/) |
 | Toto 1.0 | [toto/](outputs/figures/forecasts/toto/) |
+| Chronos-Bolt의 다른 크기 | [chronos-tiny/](outputs/figures/forecasts/chronos-tiny/), [chronos-mini/](outputs/figures/forecasts/chronos-mini/), [chronos-base/](outputs/figures/forecasts/chronos-base/) |
+| Moirai 1.1-R의 다른 크기 | [moirai-base/](outputs/figures/forecasts/moirai-base/), [moirai-large/](outputs/figures/forecasts/moirai-large/) |
 
 예시로 Toto 1.0이 `bizitobs_service`를 예측한 그림입니다. 회색이 과거, 검정이 실제 값, 파랑이 예측 중앙값, 연한 파랑이 80% 구간입니다.
 
@@ -304,6 +338,11 @@ uv run python -m tsfm_lab.experiments.plot_forecasts
 | [outputs/metrics/overall_excluded.csv](outputs/metrics/overall_excluded.csv) | BOOMLET을 뺀 방법별 전체 점수 | `evaluate` |
 | [outputs/figures/overall_scores.png](outputs/figures/overall_scores.png) | 전체 점수 막대 그림 | `plot_results` |
 | [outputs/figures/dataset_scores.png](outputs/figures/dataset_scores.png) | 데이터셋별 점수 표 그림 | `plot_results` |
+| [outputs/reports/sizes.md](outputs/reports/sizes.md) | 가중치 크기별 표, 짝 비교, 시드에 따른 흔들림 | `evaluate_sizes` |
+| [outputs/metrics/sizes.csv](outputs/metrics/sizes.csv) | 크기별 전체 점수, 파라미터 수, 예측 시간 | `evaluate_sizes` |
+| [outputs/metrics/sizes_pairs.csv](outputs/metrics/sizes_pairs.csv) | 두 크기의 점수 비와 95% 범위 | `evaluate_sizes` |
+| [outputs/metrics/weights/](outputs/metrics/weights/) | 가중치별 파라미터 수와 리비전 | `describe_weights` |
+| [outputs/figures/size_scores.png](outputs/figures/size_scores.png) | 파라미터 수와 상대 점수의 관계 | `plot_sizes` |
 | [outputs/figures/forecast_examples.png](outputs/figures/forecast_examples.png) | 데이터셋마다 평가 구간 하나의 실제 값과 예측 | `plot` |
 | [outputs/figures/forecasts/](outputs/figures/forecasts/) | 방법 × 데이터셋마다 그림 하나. 평가 구간 여섯 개의 실제 값, 예측, 80% 구간, 구간별 MASE | `plot_forecasts` |
 

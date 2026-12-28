@@ -47,7 +47,7 @@
 | auto_arima     | baseline |                                       |      4290 |   20609.4 |          4804   |
 | chronos        | tsfm     | amazon/chronos-bolt-small             |      4290 |      16.4 |             3.8 |
 | timesfm        | tsfm     | google/timesfm-2.5-200m-pytorch       |      4290 |     726   |           169.2 |
-| moirai         | tsfm     | Salesforce/moirai-1.1-R-small         |      4290 |     301.7 |            70.3 |
+| moirai         | tsfm     | Salesforce/moirai-1.1-R-small         |      4290 |     139.3 |            32.5 |
 | ttm            | tsfm     | ibm-granite/granite-timeseries-ttm-r2 |      4290 |       3.7 |             0.9 |
 | toto           | tsfm     | Datadog/Toto-Open-Base-1.0            |      4290 |    2691.2 |           627.3 |
 

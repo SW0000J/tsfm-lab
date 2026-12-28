@@ -39,13 +39,31 @@ class Forecaster(Protocol):
 BASELINES = {"seasonal_naive", "naive", "auto_ets", "auto_theta", "auto_arima"}
 
 
-def build_forecaster(name: str) -> Forecaster:
-    """이름으로 예측기를 만든다. 모델 패키지는 이때 처음 불러온다."""
+def split_name(name: str) -> tuple[str, str | None]:
+    """방법 이름을 모델 계열과 가중치 크기로 나눈다. "moirai-base" -> ("moirai", "base").
+
+    크기를 적지 않은 이름("moirai")은 그 래퍼의 기본 크기를 뜻한다.
+    """
+    family, _, variant = name.partition("-")
+    return family, variant or None
+
+
+def build_forecaster(name: str, seed: int | None = None) -> Forecaster:
+    """이름으로 예측기를 만든다. 모델 패키지는 이때 처음 불러온다.
+
+    seed는 표본을 뽑는 모델의 난수 시드를 바꿀 때만 준다. 받지 않는 모델에 주면 오류가 난다.
+    """
     if name in BASELINES:
         module = importlib.import_module("tsfm_lab.baselines.forecasters")
         return module.build(name)
-    module = importlib.import_module(f"tsfm_lab.models.{name}.forecaster")
-    return module.build()
+    family, variant = split_name(name)
+    module = importlib.import_module(f"tsfm_lab.models.{family}.forecaster")
+    options = {}
+    if variant is not None:
+        options["variant"] = variant
+    if seed is not None:
+        options["seed"] = seed
+    return module.build(**options)
 
 
 def point_to_quantiles(point: np.ndarray, n_quantiles: int) -> np.ndarray:

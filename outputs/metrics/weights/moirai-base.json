@@ -1,0 +1,6 @@
+{
+  "model": "moirai-base",
+  "weights": "Salesforce/moirai-1.1-R-base",
+  "revision": "a0358780de4cdd7ac7963b12ae9985d225d55026",
+  "parameters": 91357728
+}

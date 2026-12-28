@@ -1,0 +1,6 @@
+{
+  "model": "timesfm",
+  "weights": "google/timesfm-2.5-200m-pytorch",
+  "revision": "1d952420fba87f3c6dee4f240de0f1a0fbc790e3",
+  "parameters": 231289280
+}

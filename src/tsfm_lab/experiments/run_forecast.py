@@ -3,6 +3,11 @@
 지표는 여기서 계산하지 않는다. 모델 전용 환경에서 돌릴 수 있게 공통 의존성만 쓴다.
 
 실행: python -m tsfm_lab.experiments.run_forecast --model chronos
+      python -m tsfm_lab.experiments.run_forecast --model moirai-base
+      python -m tsfm_lab.experiments.run_forecast --model moirai --seed 1
+
+`--seed`를 주면 `outputs/predictions/<모델>@seed<시드>/`에 저장한다. 표본을 뽑는 모델에서
+시드에 따라 점수가 얼마나 달라지는지 잴 때 쓴다.
 """
 
 import argparse
@@ -25,6 +30,7 @@ from tsfm_lab.common.data import (
 )
 from tsfm_lab.common.interface import ForecastRequest, build_forecaster
 from tsfm_lab.common.paths import PREDICTION_DIR
+from tsfm_lab.common.weights import cached_revision, count_parameters
 
 PACKAGES = [
     "torch",
@@ -34,6 +40,7 @@ PACKAGES = [
     "timesfm",
     "uni2ts",
     "granite-tsfm",
+    "toto-ts",
     "statsforecast",
 ]
 
@@ -110,11 +117,14 @@ def main() -> None:
     parser.add_argument(
         "--limit", type=int, help="시험용: 데이터셋마다 앞의 N개 구간만"
     )
+    parser.add_argument("--seed", type=int, help="표본을 뽑는 모델의 난수 시드")
     args = parser.parse_args()
 
     cfg = load_yaml("experiment.yaml")
-    forecaster = build_forecaster(args.model)
-    out_dir = PREDICTION_DIR / args.model
+    forecaster = build_forecaster(args.model, args.seed)
+    tsfm = forecaster.kind == "tsfm"
+    label = args.model if args.seed is None else f"{args.model}@seed{args.seed}"
+    out_dir = PREDICTION_DIR / label
     out_dir.mkdir(parents=True, exist_ok=True)
 
     for dataset in args.datasets or dataset_names():
@@ -129,8 +139,11 @@ def main() -> None:
             continue
         np.savez_compressed(out_dir / f"{dataset}.npz", **result)
         info = {
-            "model": args.model,
+            "model": label,
             "weights": forecaster.weights,
+            # 가중치가 나중에 갱신돼도 어느 것으로 낸 결과인지 알 수 있게 남긴다.
+            "revision": cached_revision(forecaster.weights) if tsfm else "",
+            "parameters": count_parameters(forecaster) if tsfm else 0,
             "probabilistic": forecaster.probabilistic,
             "kind": forecaster.kind,
             "dataset": dataset,

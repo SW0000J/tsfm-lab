@@ -1,0 +1,6 @@
+{
+  "model": "chronos-base",
+  "weights": "amazon/chronos-bolt-base",
+  "revision": "64e60f42d25e2774fb7b95e1f6ea8d9999d6dcd3",
+  "parameters": 205292928
+}

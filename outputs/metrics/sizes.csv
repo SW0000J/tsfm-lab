@@ -1,0 +1,8 @@
+model,family,rel_mase,rel_wql,kind,weights,probabilistic,windows,seconds,ms_per_window,rel_mase_excl,rel_wql_excl,parameters,revision
+chronos-tiny,chronos,0.708317,0.476463,tsfm,amazon/chronos-bolt-tiny,True,4290,3.4,0.8,0.723361,0.468205,8652672,b2a474ce261ca45f27a2113e01fc731cf34f9095
+chronos-mini,chronos,0.719609,0.489769,tsfm,amazon/chronos-bolt-mini,True,4290,7.1,1.7,0.738939,0.484178,21236096,45d786f01ea3f5a3aa89da750b4ffc276122e111
+chronos,chronos,0.709304,0.485279,tsfm,amazon/chronos-bolt-small,True,4290,16.4,3.8,0.727299,0.478919,47718016,a910a04544e1ca518777f0ebc30f0ca2a0ea08bb
+chronos-base,chronos,0.745256,0.481988,tsfm,amazon/chronos-bolt-base,True,4290,57,13.3,0.770845,0.476532,205292928,64e60f42d25e2774fb7b95e1f6ea8d9999d6dcd3
+moirai,moirai,0.859756,0.578232,tsfm,Salesforce/moirai-1.1-R-small,True,4290,139.3,32.5,0.877823,0.571933,13827528,0c24ab99db2c1a70ea2a0fc03bf113329772ac64
+moirai-base,moirai,0.839728,0.54748,tsfm,Salesforce/moirai-1.1-R-base,True,4290,202.2,47.1,0.86218,0.539684,91357728,a0358780de4cdd7ac7963b12ae9985d225d55026
+moirai-large,moirai,0.793353,0.517174,tsfm,Salesforce/moirai-1.1-R-large,True,4290,631.9,147.3,0.810117,0.505869,310970624,d144331c5a18e986a9828e7378994b39e209d466

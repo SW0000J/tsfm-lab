@@ -122,6 +122,37 @@ def test_interval_contains_noisy_target(outcome):
     assert result["coverage"]["sine_noise"] >= 0.5, model
 
 
+# 입력 길이를 바꿔 실행하는 모델과 그 길이. 통계 베이스라인은 전용 환경이 없어 뺀다.
+CONTEXTS = {
+    m: v for m, v in CONFIG.get("context_variants", {}).items() if m in CONFIG["models"]
+}
+
+
+@pytest.mark.wrappers
+@pytest.mark.parametrize("model", list(CONTEXTS))
+def test_longer_context_is_used(model):
+    """가장 오래된 절반만 바꿔도 예측이 달라져야 한다. 같으면 모델이 앞쪽을 잘라 버린 것이다."""
+    python = python_of(model)
+    if python is None:
+        pytest.skip(f".venv-{model} 환경이 없음")
+    lengths = [str(v) for v in CONTEXTS[model]]
+    done = subprocess.run(
+        [str(python), str(ROOT / "tests" / "context_check.py"), model, *lengths],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=ROOT,
+        timeout=1800,
+        check=False,
+    )
+    lines = [line for line in done.stdout.splitlines() if line.startswith("RESULT ")]
+    assert lines, f"{model} 실행 실패:\n{done.stderr[-2000:]}"
+    result = json.loads(lines[-1][len("RESULT ") :])
+    for length in lengths:
+        assert result[length] > 1e-6, f"{model}: 입력 {length}의 앞쪽 절반을 쓰지 않음"
+
+
 def test_seasonal_naive_repeats_last_season():
     """기준 방법은 모델 없이 돌므로 기본 실행에 포함한다."""
     cases = check.make_cases()

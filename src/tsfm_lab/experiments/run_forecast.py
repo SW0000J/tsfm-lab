@@ -6,8 +6,11 @@
       python -m tsfm_lab.experiments.run_forecast --model moirai-base
       python -m tsfm_lab.experiments.run_forecast --model moirai --seed 1
 
+      python -m tsfm_lab.experiments.run_forecast --model timesfm --context 2048
+
 `--seed`를 주면 `outputs/predictions/<모델>@seed<시드>/`에 저장한다. 표본을 뽑는 모델에서
-시드에 따라 점수가 얼마나 달라지는지 잴 때 쓴다.
+시드에 따라 점수가 얼마나 달라지는지 잴 때 쓴다. `--context`를 주면 규약의 입력 길이 대신
+그 길이의 과거를 넣고 `outputs/predictions/<모델>@ctx<길이>/`에 저장한다.
 """
 
 import argparse
@@ -62,11 +65,20 @@ def collect_windows(dataset: str, cfg: dict) -> list[Window]:
     return windows
 
 
-def forecast_dataset(forecaster, dataset: str, cfg: dict, limit: int | None) -> dict:
+def default_context(kind: str, cfg: dict) -> int:
+    """규약이 정한 입력 길이. TSFM과 통계 베이스라인이 다르다."""
+    return cfg["context_length" if kind == "tsfm" else "baseline_context_length"]
+
+
+def forecast_dataset(
+    forecaster,
+    dataset: str,
+    cfg: dict,
+    limit: int | None,
+    context: int | None = None,
+) -> dict:
     quantiles = np.asarray(cfg["quantiles"], dtype=np.float64)
-    length = cfg[
-        "context_length" if forecaster.kind == "tsfm" else "baseline_context_length"
-    ]
+    length = context or default_context(forecaster.kind, cfg)
     windows = collect_windows(dataset, cfg)
     if limit:
         windows = windows[:limit]
@@ -118,24 +130,27 @@ def main() -> None:
         "--limit", type=int, help="시험용: 데이터셋마다 앞의 N개 구간만"
     )
     parser.add_argument("--seed", type=int, help="표본을 뽑는 모델의 난수 시드")
+    parser.add_argument("--context", type=int, help="규약 대신 쓸 입력 길이")
     args = parser.parse_args()
 
     cfg = load_yaml("experiment.yaml")
     forecaster = build_forecaster(args.model, args.seed)
     tsfm = forecaster.kind == "tsfm"
-    label = args.model if args.seed is None else f"{args.model}@seed{args.seed}"
+    label = args.model
+    if args.context is not None:
+        label += f"@ctx{args.context}"
+    if args.seed is not None:
+        label += f"@seed{args.seed}"
     out_dir = PREDICTION_DIR / label
     out_dir.mkdir(parents=True, exist_ok=True)
 
     for dataset in args.datasets or dataset_names():
-        result = forecast_dataset(forecaster, dataset, cfg, args.limit)
+        result = forecast_dataset(forecaster, dataset, cfg, args.limit, args.context)
         count = len(result["keys"])
         if not np.isfinite(result["pred"][~np.isnan(result["pred"])]).all():
             raise ValueError(f"{dataset}: 유한하지 않은 예측값")
         if args.limit:
-            print(
-                f"[시험] {args.model} {dataset}: {count}개, {result['seconds']:.1f}초"
-            )
+            print(f"[시험] {label} {dataset}: {count}개, {result['seconds']:.1f}초")
             continue
         np.savez_compressed(out_dir / f"{dataset}.npz", **result)
         info = {
@@ -146,6 +161,7 @@ def main() -> None:
             "parameters": count_parameters(forecaster) if tsfm else 0,
             "probabilistic": forecaster.probabilistic,
             "kind": forecaster.kind,
+            "context": args.context or default_context(forecaster.kind, cfg),
             "dataset": dataset,
             "windows": count,
             "seconds": round(result["seconds"], 2),
@@ -156,7 +172,7 @@ def main() -> None:
         (out_dir / f"{dataset}.json").write_text(
             json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8"
         )
-        print(f"{args.model} {dataset}: {count}개 구간, {result['seconds']:.1f}초")
+        print(f"{label} {dataset}: {count}개 구간, {result['seconds']:.1f}초")
 
 
 if __name__ == "__main__":

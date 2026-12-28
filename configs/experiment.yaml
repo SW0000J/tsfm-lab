@@ -57,3 +57,17 @@ seed_check:
 
 # 크기 간 점수 비의 신뢰구간을 구할 때 평가 구간을 다시 뽑는 횟수.
 bootstrap_samples: 2000
+
+# 규약의 입력 길이(context_length, baseline_context_length) 대신 넣어 볼 길이.
+# evaluate_contexts가 규약의 길이와 비교한다. 메인 결과 표에는 넣지 않는다.
+# - chronos는 모델이 받는 최대 길이가 2048이다.
+# - ttm은 입력 길이마다 가중치가 달라, 길이와 가중치가 함께 바뀐다. 2048용 가중치는 없다.
+# - auto_theta는 규약의 길이가 2048이므로 더 짧은 길이를 넣는다.
+# - toto는 CPU에서 2048이 약 4시간으로 추정되어 1024까지만 넣는다.
+context_variants:
+  ttm: [1024, 1536]
+  chronos: [1024, 2048]
+  moirai: [1024, 2048, 4096]
+  timesfm: [1024, 2048, 4096]
+  toto: [1024]
+  auto_theta: [512, 1024]

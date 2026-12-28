@@ -217,12 +217,19 @@ uv run python -m tsfm_lab.experiments.plot_forecasts
 .venv-moirai/Scripts/python.exe -m tsfm_lab.experiments.run_forecast --model moirai --seed 1
 uv run python -m tsfm_lab.experiments.evaluate_sizes
 uv run python -m tsfm_lab.experiments.plot_sizes
+
+# 8. 입력 길이별 비교 (방법과 길이는 configs/experiment.yaml의 context_variants)
+.venv-timesfm/Scripts/python.exe -m tsfm_lab.experiments.run_forecast --model timesfm --context 1024
+uv run python -m tsfm_lab.experiments.run_forecast --model auto_theta --context 512
+uv run python -m tsfm_lab.experiments.evaluate_contexts
+uv run python -m tsfm_lab.experiments.plot_contexts
 ```
 
 - 3번은 `naive`, `auto_ets`, `auto_theta`, `auto_arima`에도 반복합니다. AutoTheta와 AutoARIMA는 CPU에서 각각 한 시간 이상 걸립니다.
 - `--limit 8`을 붙이면 데이터셋마다 구간 8개만 돌려 설치와 래퍼를 빠르게 확인합니다. 이때는 예측값을 저장하지 않습니다.
 - 5번은 일곱 데이터셋의 예측값이 모두 있는 방법만 평가하고, 없는 방법은 표 아래에 적습니다.
 - 7번의 `describe_weights`는 가중치를 불러와 파라미터 수와 리비전을 `outputs/metrics/weights/`에 적습니다. `--seed`는 표본을 뽑는 모델(Moirai)의 시드를 바꿔 `outputs/predictions/moirai@seed1/`에 따로 저장하며, `evaluate_sizes`가 시드에 따른 점수의 흔들림을 재는 데 씁니다.
+- 8번의 `--context`는 모델에 넣는 과거 값의 개수만 바꿔 `outputs/predictions/timesfm@ctx1024/`에 따로 저장합니다. 평가 구간과 MASE의 분모는 바뀌지 않습니다. `evaluate_contexts`는 짝 비교를 여러 번 해서 약 15분 걸립니다.
 
 ## 진행 순서
 
@@ -235,9 +242,10 @@ uv run python -m tsfm_lab.experiments.plot_sizes
 | 5 | 모델별 래퍼 구현 | 완료 |
 | 6 | 전체 비교 실험과 결과 표 | 완료 (1단계, CPU) |
 | 7 | 모델별 README의 구조 해설 | 완료 (설치된 코드 기준) |
-| 8 | 2단계: 입력 길이 비교, 전체 데이터, 추가 모델 | 예정 |
+| 8 | 2단계: 전체 데이터, 다변량 평가, 추가 모델 | 예정 |
 | 9 | 모델 간 설계 차이 정리 | 완료 ([docs/model-comparison.md](docs/model-comparison.md)) |
 | 10 | 가중치 크기별 비교 | 완료 (Chronos-Bolt 네 크기, Moirai 1.1-R 세 크기) |
+| 11 | 입력 길이별 비교 | 완료 (TSFM 다섯 개와 AutoTheta, 512 ~ 4,096개) |
 
 ## 결과
 
@@ -259,6 +267,7 @@ uv run python -m tsfm_lab.experiments.plot_sizes
 읽을 때 알아 둘 점입니다.
 
 - 점 예측(MASE)은 AutoTheta가 가장 낮고, TSFM 가운데서는 Toto 1.0이 가장 낮습니다. 확률 예측(WQL)은 Toto 1.0과 TimesFM 2.5가 0.420으로 같습니다(소수 넷째 자리에서 갈립니다). AutoTheta의 우위는 `bizitobs_service`(0.580)와 `bizitobs_application`(0.419) 두 데이터셋에서 나옵니다. `huawei_requests`, Bitbrains 두 데이터셋, `boomlet`에서는 TimesFM 2.5가 AutoTheta보다 낮고, `bizitobs_l2c`에서는 차이가 0.02 이내입니다.
+- **이 표는 입력 길이가 서로 다른 결과입니다.** 통계 베이스라인에는 과거 값 2,048개를, TSFM에는 512개를 넣었습니다. AutoTheta에 512개만 넣으면 상대 MASE가 0.935로 올라 TSFM 다섯 개 모두보다 높아집니다. 길이를 맞춘 결과는 아래 "입력 길이별 결과"에 있습니다.
 - AutoETS의 WQL은 Bitbrains 두 데이터셋에서 분위수 예측값이 실제 값의 범위를 크게 벗어나 `발산`으로 적었습니다. 점 예측(MASE)은 정상 범위입니다.
 - `bizitobs_l2c`는 모든 방법이 0.2 안팎입니다. 이 데이터셋에서 Seasonal Naive의 오차가 커서 생긴 값이며, 방법 간 차이는 작습니다.
 - 평가 대상은 표본입니다(Bitbrains는 데이터셋마다 시계열 100개, BOOMLET은 항목마다 변수 4개). 공개 순위표의 값과 직접 비교할 수 없습니다.
@@ -297,6 +306,30 @@ Chronos-Bolt와 Moirai 1.1-R은 크기가 다른 가중치가 공개돼 있어, 
 - 일곱 개의 클라우드 메트릭 데이터셋에서 나온 결과이고, 크기별 가중치의 학습 조건이 같은지는 안내문으로 확인하지 못했습니다.
 
 짝 비교와 데이터셋별 값은 [크기별 보고서](outputs/reports/sizes.md)에, 크기를 비슷하게 맞춘 모델 간 비교는 [docs/model-comparison.md](docs/model-comparison.md)에 있습니다.
+
+### 입력 길이별 결과
+
+평가 규약은 TSFM에 과거 값 512개, 통계 베이스라인에 2,048개를 넣습니다. 다른 조건은 그대로 두고 넣는 과거 값의 개수만 바꿔 실행했습니다. 평가 구간, 기준 방법, MASE의 분모는 위의 결과 표와 같습니다. 칸의 값은 상대 MASE / 상대 WQL이고, **굵은 글씨**가 위 결과 표에 쓴 길이입니다.
+
+| 방법 | 512개 | 1,024개 | 2,048개 | 4,096개 |
+|---|---:|---:|---:|---:|
+| [TimesFM 2.5 (200M)](src/tsfm_lab/models/timesfm/) | **0.676 / 0.420** | 0.554 / 0.339 | 0.537 / 0.335 | 0.520 / 0.328 |
+| [Toto 1.0 (151M)](src/tsfm_lab/models/toto/) | **0.639 / 0.420** | 0.573 / 0.368 | 실행하지 않음 | 실행하지 않음 |
+| [Chronos-Bolt (small)](src/tsfm_lab/models/chronos/) | **0.709 / 0.485** | 0.726 / 0.461 | 0.795 / 0.486 | 받지 못함 |
+| [Moirai 1.1-R (small)](src/tsfm_lab/models/moirai/) | **0.860 / 0.578** | 0.820 / 0.559 | 0.827 / 0.581 | 0.826 / 0.594 |
+| [TTM r2](src/tsfm_lab/models/ttm/) | **0.909 / 없음** | 0.936 / 없음 | 0.860 / 없음 (1,536개) | 가중치 없음 |
+| [AutoTheta](src/tsfm_lab/baselines/) | 0.935 / 0.658 | 0.639 / 0.488 | **0.633 / 0.501** | 실행하지 않음 |
+
+![입력 길이와 상대 점수의 관계](outputs/figures/context_scores.png)
+
+- **TimesFM 2.5와 Toto 1.0은 과거를 더 넣으면 정확해집니다.** 512개와 같은 평가 구간끼리 비교한 MASE의 비가 TimesFM 2.5는 1,024개에서 0.819(95% 범위 0.781 ~ 0.863), 4,096개에서 0.769(0.731 ~ 0.831)이고, Toto 1.0은 1,024개에서 0.896(0.854 ~ 0.931)입니다. 차이의 대부분은 512개에서 1,024개로 갈 때 나옵니다.
+- **Moirai 1.1-R은 점 예측만 약 4% 나아지고, Chronos-Bolt는 나아지지 않습니다.** Chronos-Bolt는 2,048개에서 MASE의 비가 1.121(1.041 ~ 1.170)로 오히려 올랐는데, 10초 단위 데이터 두 개에서 오른 결과입니다. 원인은 확인하지 않았습니다.
+- **TTM r2는 입력 길이마다 가중치가 달라, 길이의 효과와 가중치의 차이를 가를 수 없습니다.** 1,536개 가중치가 512개 가중치보다 5.5% 정확하고(0.945, 0.920 ~ 0.975), 1,024개 가중치는 차이가 없습니다.
+- **AutoTheta의 점 예측 1위는 입력 길이가 달라서 나온 결과입니다.** 512개로 맞추면 AutoTheta(0.935)가 여섯 방법 가운데 가장 높고, 1,024개로 맞추면 TimesFM 2.5(0.554)와 Toto 1.0(0.573)이 AutoTheta(0.639)보다 낮습니다. 2,048개에서도 TimesFM 2.5(0.537)가 AutoTheta(0.633)보다 낮습니다.
+- **변화가 큰 곳은 10초 단위 데이터(`bizitobs_service`, `bizitobs_application`)입니다.** 한 주기가 360개여서 512개에는 주기가 두 번 들어가지 않습니다. TimesFM 2.5, Toto 1.0, AutoTheta가 모두 이 두 데이터셋에서 크게 달라졌습니다.
+- 위의 결과 표는 바꾸지 않았습니다. Chronos-Bolt의 4,096개는 모델이 2,048개까지만 읽어서, Toto 1.0의 2,048개 이상은 CPU에서 조합당 3시간을 넘겨서 뺐습니다.
+
+주기 단위별 짝 비교와 예측 시간은 [입력 길이별 보고서](outputs/reports/contexts.md)에, 모델별 해석은 각 모델 문서의 "입력 길이별 결과"에 있습니다.
 
 ### 방법별 예측 그림
 
@@ -343,6 +376,11 @@ Chronos-Bolt와 Moirai 1.1-R은 크기가 다른 가중치가 공개돼 있어, 
 | [outputs/metrics/sizes_pairs.csv](outputs/metrics/sizes_pairs.csv) | 두 크기의 점수 비와 95% 범위 | `evaluate_sizes` |
 | [outputs/metrics/weights/](outputs/metrics/weights/) | 가중치별 파라미터 수와 리비전 | `describe_weights` |
 | [outputs/figures/size_scores.png](outputs/figures/size_scores.png) | 파라미터 수와 상대 점수의 관계 | `plot_sizes` |
+| [outputs/reports/contexts.md](outputs/reports/contexts.md) | 입력 길이별 표, 규약의 길이와의 짝 비교(전체, 주기 단위별), 예측 시간 | `evaluate_contexts` |
+| [outputs/metrics/contexts.csv](outputs/metrics/contexts.csv) | 방법과 입력 길이별 전체 점수, 예측 시간 | `evaluate_contexts` |
+| [outputs/metrics/contexts_datasets.csv](outputs/metrics/contexts_datasets.csv) | 방법, 입력 길이, 데이터셋별 점수 | `evaluate_contexts` |
+| [outputs/metrics/contexts_pairs.csv](outputs/metrics/contexts_pairs.csv) | 두 입력 길이의 점수 비와 95% 범위 | `evaluate_contexts` |
+| [outputs/figures/context_scores.png](outputs/figures/context_scores.png) | 입력 길이와 상대 점수의 관계 | `plot_contexts` |
 | [outputs/figures/forecast_examples.png](outputs/figures/forecast_examples.png) | 데이터셋마다 평가 구간 하나의 실제 값과 예측 | `plot` |
 | [outputs/figures/forecasts/](outputs/figures/forecasts/) | 방법 × 데이터셋마다 그림 하나. 평가 구간 여섯 개의 실제 값, 예측, 80% 구간, 구간별 MASE | `plot_forecasts` |
 

@@ -17,6 +17,9 @@ class ForecastRequest:
     freq: str  # 예: "5T"
     season: int  # 한 주기의 길이
     quantiles: np.ndarray
+    # 다변량 입력일 때만 준다. 시계열마다 [동반 변수, 과거 길이]이고, 과거 길이와 변수의
+    # 수는 한 요청 안에서 같다. `multivariate`가 True인 예측기만 받는다.
+    covariates: list[np.ndarray] | None = None
 
 
 class Forecaster(Protocol):
@@ -27,6 +30,8 @@ class Forecaster(Protocol):
     probabilistic: bool
     # "tsfm"이면 context_length, "baseline"이면 baseline_context_length를 받는다.
     kind: str
+    # True면 같은 묶음의 다른 변수를 함께 받을 수 있다. 없는 예측기는 False로 본다.
+    multivariate: bool
 
     def predict(self, request: ForecastRequest) -> np.ndarray:
         """예측을 [시계열, 분위수, 예측 길이] 모양으로 돌려준다.

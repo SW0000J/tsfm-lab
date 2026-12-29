@@ -71,3 +71,14 @@ context_variants:
   timesfm: [1024, 2048, 4096]
   toto: [1024]
   auto_theta: [512, 1024]
+
+# 다변량 입력 비교. 대상 변수와 같은 묶음의 다른 변수를 함께 넣는다.
+# max_variates는 대상 변수를 포함해 한 번에 넣는 변수의 최대 개수다.
+# 평가 구간, 지표, 입력 길이는 메인 결과와 같고, 메인 결과 표에는 넣지 않는다.
+# Toto는 8개를 넣으면 CPU에서 4시간이 넘게 걸려 4개로 정했다. extra_variates는 예측 시간이
+# 짧은 모델만 더 많은 변수로 따로 실행하는 개수다(`--max-variates`).
+multivariate:
+  max_variates: 4
+  models: [moirai, toto]
+  extra_variates:
+    moirai: [8]

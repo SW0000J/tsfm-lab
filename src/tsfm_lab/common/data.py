@@ -154,6 +154,136 @@ def _load_huawei(name: str, spec: dict[str, Any]) -> list[Series]:
     return out
 
 
+@dataclass(frozen=True)
+class Companions:
+    """대상 변수 하나와 함께 모델에 넣는 동반 변수들.
+
+    values는 [변수, 시점]이다. 대상 변수의 시점 t는 values의 t + offset에 해당한다.
+    같은 묶음의 변수는 offset이 0이고, 다른 묶음에서 가져온 변수는 끝을 맞춘다.
+    permute에 시드를 주면 잘라 낸 과거의 시간 순서를 뒤섞는다. 값의 분포는 그대로이고
+    대상 변수와의 시간 관계만 없어진다.
+    """
+
+    values: np.ndarray
+    offset: int
+    permute: int | None = None
+
+    def history(self, window: Window, length: int) -> np.ndarray:
+        """평가 구간의 과거와 같은 자리의 값. [변수, 길이]. 결측값은 채운다."""
+        begin = max(0, window.start - length)
+        lo, hi = begin + self.offset, window.start + self.offset
+        if lo < 0:
+            raise ValueError(f"{window.key}: 동반 변수의 과거가 모자람")
+        past = np.stack([fill_missing(row[lo:hi]) for row in self.values])
+        if self.permute is not None:
+            rng = np.random.default_rng([self.permute, window.start])
+            past = np.stack([rng.permutation(row) for row in past])
+        return past
+
+
+def _load_groups(name: str) -> dict[str, tuple[str, dict[str, np.ndarray]]]:
+    """묶음 이름 -> (주기, 변수 이름 -> 값). 변수 이름은 series_id의 마지막 조각이다."""
+    spec = load_yaml("datasets.yaml")[name]
+    groups: dict[str, tuple[str, dict[str, np.ndarray]]] = {}
+    if spec["kind"] == "huawei":
+        for path in sorted((DATA_DIR / spec["path"]).rglob("datacentre_*.csv")):
+            frame = pd.read_csv(path)
+            groups[path.stem] = (
+                "5T",
+                {c: frame[c].to_numpy(dtype=np.float64) for c in frame.columns[1:]},
+            )
+        return groups
+    root = DATA_DIR / spec["path"]
+    if spec["kind"] == "boom":
+        items = sorted(json.loads((DATA_DIR / spec["item_list"]).read_text("utf-8")))
+        rows = [(item, row) for item in items for row in _read_arrow(root / item)]
+    else:
+        rows = [(str(row["item_id"]), row) for row in _read_arrow(root)]
+    for item, row in rows:
+        variates = _variates(row)
+        groups[item] = (
+            str(row["freq"]),
+            {f"v{v}": variates[v] for v in range(len(variates))},
+        )
+    return groups
+
+
+def load_companions(
+    name: str,
+    cfg: dict[str, Any],
+    shuffle: bool = False,
+    max_variates: int | None = None,
+    permute: bool = False,
+) -> dict[str, Companions]:
+    """평가하는 시계열마다 동반 변수를 고른다. series_id -> Companions.
+
+    대상 변수와 같은 묶음에서 `multivariate.max_variates - 1`개까지 시드를 고정해 고른다.
+    max_variates를 주면 설정 대신 그 값을 쓴다.
+    값이 전부 결측인 변수는 고르지 않는다. shuffle이면 같은 개수를 주기가 같은 다른
+    묶음에서 가져온다. 같은 데이터셋에 그런 묶음이 없으면 다른 데이터셋에서 찾는다.
+    permute이면 같은 묶음의 같은 변수를 고르되, 과거의 시간 순서를 뒤섞어 넣는다.
+    """
+    limit = int(max_variates or cfg["multivariate"]["max_variates"]) - 1
+    own = _load_groups(name)
+    pool: list[tuple[str, str, str, dict[str, np.ndarray]]] | None = None
+    out: dict[str, Companions] = {}
+    for series in load_dataset(name, cfg):
+        item, variate = series.series_id.rsplit("/", 1)
+        rng = np.random.default_rng(
+            [int(cfg["seed"]), *series.series_id.encode("utf-8")]
+        )
+        members = {
+            k: v
+            for k, v in own[item][1].items()
+            if k != variate and not np.isnan(v).all()
+        }
+        names = sorted(members)
+        chosen = [names[i] for i in _choose(len(names), limit, rng)]
+        if not shuffle:
+            values = np.stack([members[k] for k in chosen]) if chosen else None
+            if values is not None:
+                out[series.series_id] = Companions(
+                    values, 0, int(rng.integers(2**31)) if permute else None
+                )
+            continue
+        if not chosen:
+            continue
+        if pool is None:
+            # 같은 데이터셋의 묶음을 먼저, 그다음 다른 데이터셋의 묶음을 후보로 둔다.
+            pool = [(name, i, f, g) for i, (f, g) in own.items()]
+            for other in dataset_names():
+                if other != name:
+                    pool += [
+                        (other, i, f, g) for i, (f, g) in _load_groups(other).items()
+                    ]
+        total = len(series.values)
+        # 끝을 맞췄을 때 가장 이른 평가 구간의 과거가 다 들어가야 한다.
+        first = make_windows(series, cfg)[0].start
+        needed = total - max(0, first - int(cfg["context_length"]))
+        donors = []
+        for source, donor_item, freq, group in pool:
+            if (source, donor_item) == (name, item) or freq != series.freq:
+                continue
+            usable = sorted(
+                k
+                for k, v in group.items()
+                if len(v) >= needed and not np.isnan(v).all()
+            )
+            if len(usable) >= len(chosen):
+                donors.append((source, donor_item, group, usable))
+        if not donors:
+            raise ValueError(f"{series.series_id}: 대조에 쓸 다른 묶음이 없음")
+        # 후보는 같은 데이터셋이 앞에 있다. 같은 데이터셋의 후보가 있으면 그 안에서만 고른다.
+        same = [d for d in donors if d[0] == name]
+        candidates = same or [d for d in donors if d[0] == donors[0][0]]
+        _, _, group, usable = candidates[int(rng.integers(len(candidates)))]
+        picked = [usable[i] for i in _choose(len(usable), len(chosen), rng)]
+        length = min(len(group[k]) for k in picked)
+        values = np.stack([group[k][-length:] for k in picked])
+        out[series.series_id] = Companions(values, length - total)
+    return out
+
+
 def load_dataset(name: str, cfg: dict[str, Any]) -> list[Series]:
     """데이터셋을 단변량 시계열 목록으로 읽는다. 값이 전부 결측인 시계열은 뺀다."""
     spec = load_yaml("datasets.yaml")[name]

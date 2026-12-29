@@ -1,0 +1,13 @@
+model,method,input,rel_mase,rel_wql,kind,weights,probabilistic,windows,seconds,ms_per_window
+moirai,moirai,대상 변수만,0.859756,0.578232,tsfm,Salesforce/moirai-1.1-R-small,True,4290,139.3,32.5
+moirai@mv,moirai,같은 묶음의 변수,0.869576,0.578096,tsfm,Salesforce/moirai-1.1-R-small,True,4290,419.3,97.7
+moirai@mvshuffle,moirai,다른 묶음의 변수,0.843541,0.58297,tsfm,Salesforce/moirai-1.1-R-small,True,4290,398.3,92.8
+moirai@mvpermute,moirai,순서를 섞은 변수,0.846756,0.595078,tsfm,Salesforce/moirai-1.1-R-small,True,4290,383.1,89.3
+moirai@seed1,moirai,대상 변수만 (시드 변경),0.859334,0.578516,tsfm,Salesforce/moirai-1.1-R-small,True,4290,139.1,32.4
+moirai@mv8,moirai,같은 묶음의 변수 (최대 8개),0.865347,0.575539,tsfm,Salesforce/moirai-1.1-R-small,True,4290,626.2,146
+moirai@mvshuffle8,moirai,다른 묶음의 변수 (최대 8개),0.850281,0.588324,tsfm,Salesforce/moirai-1.1-R-small,True,4290,709.3,165.3
+toto,toto,대상 변수만,0.639248,0.419514,tsfm,Datadog/Toto-Open-Base-1.0,True,4290,2691.2,627.3
+toto@mv,toto,같은 묶음의 변수,0.633834,0.415559,tsfm,Datadog/Toto-Open-Base-1.0,True,4290,7579.9,1766.9
+toto@mvshuffle,toto,다른 묶음의 변수,0.642779,0.421199,tsfm,Datadog/Toto-Open-Base-1.0,True,4290,7585.4,1768.2
+toto@mvpermute,toto,순서를 섞은 변수,0.639566,0.423971,tsfm,Datadog/Toto-Open-Base-1.0,True,4290,8115.2,1891.7
+toto@seed1,toto,대상 변수만 (시드 변경),0.638588,0.421095,tsfm,Datadog/Toto-Open-Base-1.0,True,4290,2652.6,618.3

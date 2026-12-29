@@ -1,0 +1,6 @@
+{
+  "model": "chronos3-tiny",
+  "weights": "amazon/chronos-3-tiny",
+  "revision": "54f1ce6f9b179e4d276c025ba91ccb17c93df235",
+  "parameters": 24742254
+}

@@ -157,7 +157,7 @@ AutoTheta와 AutoARIMA는 데이터셋 일곱 개를 동시에 실행해 CPU를 
 
 읽을 때 알아 둘 점이다.
 
-- **AutoTheta가 점 예측에서 TSFM 네 종보다 낮다.** 전체 상대 MASE가 0.633으로 TimesFM 2.5(0.676)보다 낮다. `bizitobs_service`와 `bizitobs_application` 두 데이터셋의 차이가 크다. 다만 AutoTheta는 TSFM의 네 배 길이의 과거를 봤다.
+- **AutoTheta가 점 예측에서 Chronos-3를 뺀 TSFM 여섯 종보다 낮다.** 전체 상대 MASE가 0.633으로 Toto 2.0(0.637), TimesFM 2.5(0.676)보다 낮다. Chronos-3(0.599)만 더 낮다. `bizitobs_service`와 `bizitobs_application` 두 데이터셋의 차이가 크다. 다만 AutoTheta는 TSFM의 네 배 길이의 과거를 봤다.
 - **AutoETS의 WQL이 Bitbrains에서 발산했다.** 분위수 예측값이 실제 값의 범위를 크게 벗어났다. 곱하는 방식의 모형이 골라졌을 때 예측 구간이 급격히 넓어지는 경우로 추정하지만, 어떤 모형이 골라졌는지는 확인하지 않았다. 점 예측은 정상 범위다.
 - **`huawei_requests`에서는 Naive, AutoETS, AutoARIMA가 모두 1.7 안팎이다.** 세 방법 모두 이 데이터(5분 간격)에서 하루 주기를 쓰지 않았다. 하루 주기를 쓴 Seasonal Naive와 AutoTheta가 훨씬 낮다.
 - **`bizitobs_l2c`는 모든 방법이 0.2 안팎이다.** Seasonal Naive의 오차가 커서 생긴 값이다.
@@ -179,7 +179,7 @@ AutoTheta와 AutoARIMA는 데이터셋 일곱 개를 동시에 실행해 CPU를 
 - **512개만 넣으면 AutoTheta의 점수가 크게 오른다.** 상대 MASE가 0.633에서 0.935로, 상대 WQL이 0.501에서 0.658로 오른다. 2,048개와 비교한 MASE의 비는 1.477(1.382 ~ 1.554)이다.
 - **1,024개와 2,048개는 차이가 없다.** MASE의 비가 1.010(0.993 ~ 1.031)으로 범위가 1을 포함한다.
 - **차이는 10초 단위 데이터에서 나온다.** 10초 단위 구간만 묶으면 512개의 MASE 비가 1.963(1.697 ~ 2.143)이다. 상대 MASE가 `bizitobs_application`에서 0.419 → 1.125, `bizitobs_service`에서 0.580 → 1.420이다. 메인 결과에서 AutoTheta가 앞선 바로 그 두 데이터셋이다. 이 데이터의 한 주기는 360개여서 512개에는 주기가 두 번 들어가지 않는다. 이것이 원인인지는 따로 확인하지 않았다. `huawei_requests`(5분 단위)도 1.025에서 1.777로 올랐다.
-- **입력 길이를 512개로 맞추면 AutoTheta(0.935)는 TSFM 여섯 개 모두보다 점수가 높다.** 메인 결과에서 AutoTheta가 점 예측 1위인 것은 입력 길이가 달랐기 때문이다. 길이를 맞춘 순위는 [docs/model-comparison.md](../../../docs/model-comparison.md)의 "입력 길이를 바꿔 본 결과"에 있다.
+- **입력 길이를 512개로 맞추면 AutoTheta(0.935)는 TSFM 일곱 개 모두보다 점수가 높다.** 메인 결과에서 AutoTheta가 점 예측 1위인 것은 입력 길이가 달랐기 때문이다. 길이를 맞춘 순위는 [docs/model-comparison.md](../../../docs/model-comparison.md)의 "입력 길이를 바꿔 본 결과"에 있다.
 - 예측 시간은 512개 225초, 1,024개 1,020초, 2,048개 8,490초다. 다른 실행과 겹친 값이 섞여 있을 수 있어 자릿수만 참고한다.
 
 ## 제약

@@ -20,6 +20,7 @@ from tsfm_lab.experiments.plot_results import GRID, NAMES, TEXT, setup  # noqa: 
 COLORS = {
     "toto": "#257de0",
     "toto2": "#7d5fd0",
+    "chronos3": "#191919",
     "timesfm": "#f47230",
     "chronos": "#00b894",
     "moirai": "#f2a600",
@@ -29,6 +30,7 @@ COLORS = {
 SHORT = {
     "toto": "Toto 1.0",
     "toto2": "Toto 2.0",
+    "chronos3": "Chronos-3",
     "timesfm": "TimesFM",
     "chronos": "Chronos-Bolt",
     "moirai": "Moirai",
@@ -39,11 +41,13 @@ SHORT = {
 NUDGE = {
     ("rel_wql", "auto_theta"): 6,
     ("rel_wql", "chronos"): -7,
-    # TimesFM 2.5와 Toto 2.0은 끝점이 가까워 이름표를 위아래로 갈라 둔다.
-    ("rel_mase", "timesfm"): 7,
-    ("rel_mase", "toto2"): -7,
-    ("rel_wql", "timesfm"): -7,
-    ("rel_wql", "toto2"): 7,
+    # TimesFM 2.5, Toto 2.0, Chronos-3는 끝점이 가까워 이름표를 위아래로 갈라 둔다.
+    ("rel_mase", "timesfm"): 9,
+    ("rel_mase", "toto2"): -2,
+    ("rel_mase", "chronos3"): -12,
+    ("rel_wql", "timesfm"): 1,
+    ("rel_wql", "toto2"): 12,
+    ("rel_wql", "chronos3"): -10,
 }
 TICKS = [512, 1024, 2048, 4096]
 

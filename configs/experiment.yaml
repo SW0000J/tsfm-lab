@@ -36,10 +36,11 @@ batch_size: 32
 reference: seasonal_naive
 
 baselines: [seasonal_naive, naive, auto_ets, auto_theta, auto_arima]
-models: [chronos, timesfm, moirai, ttm, toto, toto2]
+models: [chronos, timesfm, moirai, ttm, toto, toto2, chronos3]
 
 # 전체 점수를 한 번 더 구할 때 빼는 데이터셋. BOOMLET은 Toto 1.0과 Toto 2.0의 사전학습
 # 데이터와 같은 회사의 같은 종류 메트릭이어서, 이 데이터셋이 순위에 주는 영향을 따로 본다.
+# Chronos-3는 BOOMLET이 속한 BOOM 자체를 사전학습 데이터 목록에 적는다.
 sensitivity_exclude: [boomlet]
 
 # 같은 계열에서 크기만 다른 가중치. 작은 것부터 적는다. 크기를 적지 않은 이름은
@@ -49,6 +50,7 @@ size_variants:
   chronos: [chronos-tiny, chronos-mini, chronos, chronos-base]
   moirai: [moirai, moirai-base, moirai-large]
   toto2: [toto2-4m, toto2, toto2-313m, toto2-1b]
+  chronos3: [chronos3-tiny, chronos3-mini, chronos3, chronos3-base, chronos3-large]
 
 # 표본을 뽑아 분위수를 구하는 모델은 시드에 따라 점수가 조금 달라진다. 이 폭보다 작은
 # 크기 간 차이는 차이로 읽지 않는다. 기본 시드(0)의 결과와 아래 시드의 결과를 비교한다.
@@ -72,6 +74,7 @@ context_variants:
   timesfm: [1024, 2048, 4096]
   toto: [1024]
   toto2: [1024, 2048, 4096]
+  chronos3: [1024, 2048, 4096]
   auto_theta: [512, 1024]
 
 # 다변량 입력 비교. 대상 변수와 같은 묶음의 다른 변수를 함께 넣는다.
@@ -81,6 +84,6 @@ context_variants:
 # 짧은 모델만 더 많은 변수로 따로 실행하는 개수다(`--max-variates`).
 multivariate:
   max_variates: 4
-  models: [moirai, toto, toto2]
+  models: [moirai, toto, toto2, chronos3]
   extra_variates:
     moirai: [8]

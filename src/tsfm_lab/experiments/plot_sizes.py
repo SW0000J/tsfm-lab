@@ -31,6 +31,7 @@ FAMILY = {
     "chronos": ("Chronos-Bolt", "#257de0"),
     "moirai": ("Moirai 1.1-R", "#f47230"),
     "toto2": ("Toto 2.0", "#00b894"),
+    "chronos3": ("Chronos-3", "#7d5fd0"),
 }
 OTHER = "#8a8a8a"
 # 이름과, 점을 기준으로 이름표를 둘 자리(가로 맞춤, 점에서 떨어진 거리).
@@ -45,6 +46,8 @@ TICKS = {1e6: "100만", 1e7: "1,000만", 1e8: "1억", 1e9: "10억"}
 
 # 크기를 적지 않은 이름이 뜻하는 기본 크기. 여기에 없는 계열은 small이다.
 DEFAULT_SIZE = {"toto2": "22m"}
+# 크기 이름표를 점 아래에 두는 계열. Toto 2.0과 Chronos-3는 선이 가까워 위아래로 갈라 둔다.
+BELOW = {"chronos3"}
 
 
 def size_label(model: str) -> str:
@@ -88,7 +91,7 @@ def main() -> None:
                 ax.annotate(
                     size_label(model),
                     (row["parameters"], row[column]),
-                    xytext=(0, 10),
+                    xytext=(0, -18) if family in BELOW else (0, 10),
                     textcoords="offset points",
                     ha="center",
                     fontsize=9.5,

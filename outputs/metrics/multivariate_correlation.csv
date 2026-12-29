@@ -1,0 +1,8 @@
+dataset,같은 묶음의 변수,다른 묶음의 변수,순서를 섞은 변수
+huawei_requests,0.383,0.263,0.0313
+bitbrains_fast_storage,1,0.034,0.0223
+bitbrains_rnd,1,0.0288,0.0201
+bizitobs_l2c,0.747,0.165,0.0313
+bizitobs_service,0.461,0.746,0.0297
+bizitobs_application,0.974,0.608,0.028
+boomlet,0.0865,0.0427,0.0266

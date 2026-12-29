@@ -19,6 +19,7 @@ from tsfm_lab.experiments.plot_results import GRID, NAMES, TEXT, setup  # noqa: 
 # 방법마다 색 하나. 순서를 고정해, 방법이 빠져도 남은 방법의 색이 바뀌지 않게 한다.
 COLORS = {
     "toto": "#257de0",
+    "toto2": "#7d5fd0",
     "timesfm": "#f47230",
     "chronos": "#00b894",
     "moirai": "#f2a600",
@@ -26,7 +27,8 @@ COLORS = {
     "auto_theta": "#8a8a8a",
 }
 SHORT = {
-    "toto": "Toto",
+    "toto": "Toto 1.0",
+    "toto2": "Toto 2.0",
     "timesfm": "TimesFM",
     "chronos": "Chronos-Bolt",
     "moirai": "Moirai",
@@ -34,7 +36,15 @@ SHORT = {
     "auto_theta": "AutoTheta",
 }
 # 선의 끝이 가까운 두 이름이 겹치지 않게 위아래로 조금 옮긴다.
-NUDGE = {("rel_wql", "auto_theta"): 6, ("rel_wql", "chronos"): -7}
+NUDGE = {
+    ("rel_wql", "auto_theta"): 6,
+    ("rel_wql", "chronos"): -7,
+    # TimesFM 2.5와 Toto 2.0은 끝점이 가까워 이름표를 위아래로 갈라 둔다.
+    ("rel_mase", "timesfm"): 7,
+    ("rel_mase", "toto2"): -7,
+    ("rel_wql", "timesfm"): -7,
+    ("rel_wql", "toto2"): 7,
+}
 TICKS = [512, 1024, 2048, 4096]
 
 

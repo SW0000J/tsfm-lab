@@ -44,7 +44,7 @@ NOISE_LIMIT = 1.5 * check.NOISE_STD * np.sqrt(2 / np.pi)
 # 오차가 1.0 ~ 1.4다. 2026-12-28에 공식 예측 경로, 다른 설정, 다른 가중치와 비교해
 # 래퍼가 아니라 모델의 특성임을 확인했으므로 두 모델에는 이 조건을 걸지 않는다.
 # 비교한 수치는 두 모델의 README "합성 시계열 점검"에 있다.
-HANDLES_TREND = {"chronos", "timesfm", "toto"}
+HANDLES_TREND = {"chronos", "timesfm", "toto", "toto2"}
 
 
 def python_of(model: str) -> Path | None:

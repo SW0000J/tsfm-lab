@@ -30,6 +30,7 @@ from tsfm_lab.experiments.plot_results import (  # noqa: E402
 FAMILY = {
     "chronos": ("Chronos-Bolt", "#257de0"),
     "moirai": ("Moirai 1.1-R", "#f47230"),
+    "toto2": ("Toto 2.0", "#00b894"),
 }
 OTHER = "#8a8a8a"
 # 이름과, 점을 기준으로 이름표를 둘 자리(가로 맞춤, 점에서 떨어진 거리).
@@ -42,9 +43,14 @@ SINGLE = {
 TICKS = {1e6: "100만", 1e7: "1,000만", 1e8: "1억", 1e9: "10억"}
 
 
+# 크기를 적지 않은 이름이 뜻하는 기본 크기. 여기에 없는 계열은 small이다.
+DEFAULT_SIZE = {"toto2": "22m"}
+
+
 def size_label(model: str) -> str:
-    """점 옆에 적는 크기 이름. 크기를 적지 않은 이름은 기본 크기(small)다."""
-    return model.split("-", 1)[1] if "-" in model else "small"
+    """점 옆에 적는 크기 이름. 크기를 적지 않은 이름은 그 계열의 기본 크기다."""
+    family, _, size = model.partition("-")
+    return size or DEFAULT_SIZE.get(family, "small")
 
 
 def main() -> None:
@@ -112,7 +118,7 @@ def main() -> None:
                 color=TEXT_SECONDARY,
             )
         ax.set_xscale("log")
-        ax.set_xlim(4e5, 6e8)
+        ax.set_xlim(4e5, 4e9)
         ax.xaxis.set_major_locator(FixedLocator(list(TICKS)))
         ax.xaxis.set_minor_locator(NullLocator())
         ax.set_xticklabels([TICKS[t] for t in TICKS])

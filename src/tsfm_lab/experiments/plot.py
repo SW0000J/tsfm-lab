@@ -14,7 +14,7 @@ from tsfm_lab.common.data import dataset_names, load_yaml  # noqa: E402
 from tsfm_lab.common.paths import FIGURE_DIR, PREDICTION_DIR  # noqa: E402
 from tsfm_lab.experiments.run_forecast import collect_windows  # noqa: E402
 
-SHOWN = ["seasonal_naive", "chronos", "timesfm", "moirai", "ttm", "toto"]
+SHOWN = ["seasonal_naive", "chronos", "timesfm", "moirai", "ttm", "toto", "toto2"]
 HISTORY = 288
 
 

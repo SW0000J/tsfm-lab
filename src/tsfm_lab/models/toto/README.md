@@ -210,12 +210,12 @@ TimesFM 2.5와 비교하면 다음과 같다. TimesFM 2.5는 Toto를 넣기 전�
 | BOOMLET 제외 | 상대 MASE | 0.657 | 0.693 |
 | BOOMLET 제외 | 상대 WQL | 0.415 | 0.410 |
 
-- **점 예측은 Toto 2.0을 뺀 TSFM 다섯 종 가운데 가장 낮다.** BOOMLET을 빼도 순서가 같다. 이 다섯 종 안에서는 일곱 데이터셋 가운데 다섯에서 가장 낮고, `huawei_requests`와 `bitbrains_rnd`에서는 TimesFM 2.5가 더 낮다. 나중에 넣은 Toto 2.0(22M)은 상대 MASE 0.637, 상대 WQL 0.406이다([Toto 2.0 문서](../toto2/README.md)).
+- **점 예측은 Toto 2.0과 Chronos-3를 뺀 TSFM 다섯 종 가운데 가장 낮다.** BOOMLET을 빼도 순서가 같다. 이 다섯 종 안에서는 일곱 데이터셋 가운데 다섯에서 가장 낮고, `huawei_requests`와 `bitbrains_rnd`에서는 TimesFM 2.5가 더 낮다. 나중에 넣은 Toto 2.0(22M)은 상대 MASE 0.637, 상대 WQL 0.406이다([Toto 2.0 문서](../toto2/README.md)). 그 뒤에 넣은 Chronos-3(small)는 상대 MASE 0.599, 상대 WQL 0.376이다([Chronos-3 문서](../chronos3/README.md)).
 - **확률 예측은 TimesFM 2.5와 차이가 없다.** 일곱 데이터셋 전체에서는 소수 넷째 자리에서 갈리고, BOOMLET을 빼면 TimesFM 2.5가 0.005 낮다.
-- **BOOMLET에서 Toto 2.0 다음으로 낮다**(상대 MASE 0.542, 상대 WQL 0.451. Toto 2.0은 0.527, 0.435). 학습 데이터와 같은 종류의 메트릭이라는 점을 함께 봐야 한다.
-- **통계 방법 AutoTheta(0.633)가 점 예측에서 여전히 조금 더 낮다.** 조건은 [베이스라인 문서](../../baselines/README.md)에 있다.
+- **BOOMLET에서 Chronos-3와 Toto 2.0 다음으로 낮다**(상대 MASE 0.542, 상대 WQL 0.451. Toto 2.0은 0.527, 0.435이고 Chronos-3는 0.508, 0.421이다). Chronos-3는 학습 데이터 목록에 BOOM이 있어 이 데이터셋에서 제로샷이 아니다. 학습 데이터와 같은 종류의 메트릭이라는 점을 함께 봐야 한다.
+- **통계 방법 AutoTheta(0.633)가 점 예측에서 Toto 1.0보다 조금 더 낮다.** 조건은 [베이스라인 문서](../../baselines/README.md)에 있다.
 
-평가 구간 4,290개를 CPU에서 2,691초에 예측했다(구간당 약 627밀리초). 여섯 모델 가운데 가장 느리다. 표본 100개를 얻으려고 입력을 100개로 복제해 계산하기 때문이다. 이 실행은 다른 작업과 겹치지 않게 단독으로 돌렸다. 전체 비교는 [outputs/reports/results.md](../../../../outputs/reports/results.md)에 있다.
+평가 구간 4,290개를 CPU에서 2,691초에 예측했다(구간당 약 627밀리초). 일곱 모델의 기본 크기 가운데 가장 느리다. 표본 100개를 얻으려고 입력을 100개로 복제해 계산하기 때문이다. 이 실행은 다른 작업과 겹치지 않게 단독으로 돌렸다. 전체 비교는 [outputs/reports/results.md](../../../../outputs/reports/results.md)에 있다.
 
 이 결과를 읽을 때 고려할 조건이 세 가지 있다. 표본 수를 논문의 256개가 아닌 100개로 썼고, 다변량 기능을 쓰지 않았고, 사전학습에 쓴 4,096개 시점보다 짧은 512개 시점을 입력으로 줬다. 변수를 함께 넣은 결과는 아래 "다변량 입력 결과"에 있다.
 
@@ -289,7 +289,7 @@ TimesFM 2.5와 비교하면 다음과 같다. TimesFM 2.5는 Toto를 넣기 전�
 - **Moirai와 출력 방식이 같은 계열이다.** 둘 다 혼합 분포의 파라미터를 내고 표본을 뽑는다. Moirai는 종류가 다른 분포 네 개를 섞고, Toto는 스튜던트 t 분포 24개를 섞는다.
 - **변수를 다루는 방식이 Moirai와 다르다.** Moirai는 모든 변수의 토큰을 한 시퀀스로 펼쳐 모든 층에서 함께 참조한다. Toto는 시간 방향과 변수 방향을 층으로 나누고, 변수 방향 층은 12개 가운데 하나다.
 
-여섯 모델을 같은 항목으로 놓은 비교는 [docs/model-comparison.md](../../../../docs/model-comparison.md)에 있다.
+일곱 모델을 같은 항목으로 놓은 비교는 [docs/model-comparison.md](../../../../docs/model-comparison.md)에 있다.
 
 ## 참고 문헌
 

@@ -1,0 +1,6 @@
+{
+  "model": "chronos3-base",
+  "weights": "amazon/chronos-3-base",
+  "revision": "b65dbfd2bd25406babf520e5da5a13a5e94beca2",
+  "parameters": 473358766
+}

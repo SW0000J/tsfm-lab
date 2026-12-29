@@ -15,3 +15,7 @@ toto2,toto2,대상 변수만,0.637166,0.405936,tsfm,Datadog/Toto-2.0-22m,True,42
 toto2@mv,toto2,같은 묶음의 변수,0.607901,0.390186,tsfm,Datadog/Toto-2.0-22m,True,4290,26.4,6.2
 toto2@mvshuffle,toto2,다른 묶음의 변수,0.617908,0.397343,tsfm,Datadog/Toto-2.0-22m,True,4290,26.9,6.3
 toto2@mvpermute,toto2,순서를 섞은 변수,0.616548,0.397607,tsfm,Datadog/Toto-2.0-22m,True,4290,27,6.3
+chronos3,chronos3,대상 변수만,0.599346,0.37627,tsfm,amazon/chronos-3-small,True,4290,513.7,119.8
+chronos3@mv,chronos3,같은 묶음의 변수,0.597751,0.369422,tsfm,amazon/chronos-3-small,True,4290,1865.9,434.9
+chronos3@mvshuffle,chronos3,다른 묶음의 변수,0.620314,0.387302,tsfm,amazon/chronos-3-small,True,4290,1857.8,433.1
+chronos3@mvpermute,chronos3,순서를 섞은 변수,0.602763,0.377052,tsfm,amazon/chronos-3-small,True,4290,1867,435.2

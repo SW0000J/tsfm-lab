@@ -10,3 +10,4 @@ moirai,0.859756,0.578232,tsfm,Salesforce/moirai-1.1-R-small,True,4290,139.3,32.5
 ttm,0.909222,,tsfm,ibm-granite/granite-timeseries-ttm-r2,False,4290,3.7,0.9
 toto,0.639248,0.419514,tsfm,Datadog/Toto-Open-Base-1.0,True,4290,2691.2,627.3
 toto2,0.637166,0.405936,tsfm,Datadog/Toto-2.0-22m,True,4290,11.2,2.6
+chronos3,0.599346,0.37627,tsfm,amazon/chronos-3-small,True,4290,513.7,119.8

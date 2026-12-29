@@ -26,6 +26,7 @@ from tsfm_lab.experiments.plot_results import (  # noqa: E402
 SERIES = {
     "같은 묶음의 변수": ("#257de0", "o"),
     "다른 묶음의 변수": ("#8a8a8a", "s"),
+    "순서를 섞은 변수": ("#f47230", "^"),
 }
 BASE = "대상 변수만"
 # 축의 범위는 모델마다 다르게 잡는다. 두 모델의 변화 폭이 열 배쯤 달라서다.
@@ -54,7 +55,7 @@ def main() -> None:
     fig, axes = plt.subplots(
         len(metrics),
         len(methods),
-        figsize=(6.4 * len(methods), 4.3 * len(metrics)),
+        figsize=(6.4 * len(methods), 5.0 * len(metrics)),
         sharex="col",
         sharey=True,
         squeeze=False,
@@ -71,7 +72,7 @@ def main() -> None:
                 if part.empty:
                     continue
                 # 두 종류가 겹치지 않게 위아래로 조금 벌린다.
-                y = [rows.index(g) + (at - 0.5) * 0.32 for g in part.index]
+                y = [rows.index(g) + (at - 1) * 0.26 for g in part.index]
                 x = part[f"{metric}_ratio"]
                 ax.errorbar(
                     x,
@@ -79,7 +80,7 @@ def main() -> None:
                     xerr=[x - part[f"{metric}_low"], part[f"{metric}_high"] - x],
                     fmt=marker,
                     color=color,
-                    markersize=7,
+                    markersize=6.5,
                     markeredgecolor="#ffffff",
                     markeredgewidth=1.5,
                     elinewidth=2,
@@ -109,7 +110,14 @@ def main() -> None:
         )
         for kind, (color, marker) in SERIES.items()
     ]
-    fig.legend(handles=handles, loc="upper right", ncol=2, frameon=False, fontsize=10)
+    fig.legend(
+        handles=handles,
+        loc="upper left",
+        bbox_to_anchor=(0.005, 0.955),
+        ncol=3,
+        frameon=False,
+        fontsize=10,
+    )
     fig.suptitle(
         "다변량 입력의 효과: 점은 점수의 비, 선은 95% 범위 (가로축 범위는 모델마다 다름)",
         x=0.01,
@@ -118,7 +126,7 @@ def main() -> None:
         fontsize=13,
         color=TEXT,
     )
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.tight_layout(rect=(0, 0, 1, 0.92))
     FIGURE_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGURE_DIR / "multivariate_ratios.png", dpi=130)
     plt.close(fig)

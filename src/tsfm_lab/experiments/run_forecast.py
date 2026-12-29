@@ -12,7 +12,9 @@
 시드에 따라 점수가 얼마나 달라지는지 잴 때 쓴다. `--context`를 주면 규약의 입력 길이 대신
 그 길이의 과거를 넣고 `outputs/predictions/<모델>@ctx<길이>/`에 저장한다.
 `--multivariate`를 주면 같은 묶음의 다른 변수를 함께 넣고 `<모델>@mv/`에,
-`--shuffle-covariates`를 주면 다른 묶음의 변수를 넣고 `<모델>@mvshuffle/`에 저장한다.
+`--shuffle-covariates`를 주면 다른 묶음의 변수를 넣고 `<모델>@mvshuffle/`에,
+`--permute-covariates`를 주면 같은 묶음의 변수를 시간 순서만 뒤섞어 넣고
+`<모델>@mvpermute/`에 저장한다.
 """
 
 import argparse
@@ -94,7 +96,11 @@ def forecast_dataset(
         if not getattr(forecaster, "multivariate", False):
             raise ValueError(f"{forecaster.name}: 다변량 입력을 받지 않는 예측기")
         companions = load_companions(
-            dataset, cfg, covariates == "shuffled", max_variates
+            dataset,
+            cfg,
+            covariates == "shuffled",
+            max_variates,
+            covariates == "permuted",
         )
 
     def extra(i: int) -> np.ndarray:
@@ -167,6 +173,11 @@ def main() -> None:
         help="대조용: 동반 변수를 다른 묶음의 변수로 바꿔 넣는다",
     )
     parser.add_argument(
+        "--permute-covariates",
+        action="store_true",
+        help="대조용: 같은 묶음의 변수를 시간 순서만 뒤섞어 넣는다",
+    )
+    parser.add_argument(
         "--max-variates",
         type=int,
         help="다변량 입력에서 설정 대신 쓸 변수의 최대 개수(대상 변수 포함)",
@@ -190,8 +201,13 @@ def main() -> None:
     covariates = None
     if args.shuffle_covariates:
         covariates, label = "shuffled", label + "@mvshuffle"
+    elif args.permute_covariates:
+        covariates, label = "permuted", label + "@mvpermute"
     elif args.multivariate:
         covariates, label = "own", label + "@mv"
+    if args.max_variates == cfg["multivariate"]["max_variates"]:
+        # 설정과 같은 개수는 설정대로 낸 결과와 같은 이름을 쓴다.
+        args.max_variates = None
     if covariates and args.max_variates is not None:
         # 설정과 다른 개수로 낸 결과는 이름에 개수를 붙여 따로 둔다.
         label += str(args.max_variates)

@@ -160,10 +160,13 @@ class Companions:
 
     values는 [변수, 시점]이다. 대상 변수의 시점 t는 values의 t + offset에 해당한다.
     같은 묶음의 변수는 offset이 0이고, 다른 묶음에서 가져온 변수는 끝을 맞춘다.
+    permute에 시드를 주면 잘라 낸 과거의 시간 순서를 뒤섞는다. 값의 분포는 그대로이고
+    대상 변수와의 시간 관계만 없어진다.
     """
 
     values: np.ndarray
     offset: int
+    permute: int | None = None
 
     def history(self, window: Window, length: int) -> np.ndarray:
         """평가 구간의 과거와 같은 자리의 값. [변수, 길이]. 결측값은 채운다."""
@@ -171,7 +174,11 @@ class Companions:
         lo, hi = begin + self.offset, window.start + self.offset
         if lo < 0:
             raise ValueError(f"{window.key}: 동반 변수의 과거가 모자람")
-        return np.stack([fill_missing(row[lo:hi]) for row in self.values])
+        past = np.stack([fill_missing(row[lo:hi]) for row in self.values])
+        if self.permute is not None:
+            rng = np.random.default_rng([self.permute, window.start])
+            past = np.stack([rng.permutation(row) for row in past])
+        return past
 
 
 def _load_groups(name: str) -> dict[str, tuple[str, dict[str, np.ndarray]]]:
@@ -206,6 +213,7 @@ def load_companions(
     cfg: dict[str, Any],
     shuffle: bool = False,
     max_variates: int | None = None,
+    permute: bool = False,
 ) -> dict[str, Companions]:
     """평가하는 시계열마다 동반 변수를 고른다. series_id -> Companions.
 
@@ -213,6 +221,7 @@ def load_companions(
     max_variates를 주면 설정 대신 그 값을 쓴다.
     값이 전부 결측인 변수는 고르지 않는다. shuffle이면 같은 개수를 주기가 같은 다른
     묶음에서 가져온다. 같은 데이터셋에 그런 묶음이 없으면 다른 데이터셋에서 찾는다.
+    permute이면 같은 묶음의 같은 변수를 고르되, 과거의 시간 순서를 뒤섞어 넣는다.
     """
     limit = int(max_variates or cfg["multivariate"]["max_variates"]) - 1
     own = _load_groups(name)
@@ -233,7 +242,9 @@ def load_companions(
         if not shuffle:
             values = np.stack([members[k] for k in chosen]) if chosen else None
             if values is not None:
-                out[series.series_id] = Companions(values, 0)
+                out[series.series_id] = Companions(
+                    values, 0, int(rng.integers(2**31)) if permute else None
+                )
             continue
         if not chosen:
             continue

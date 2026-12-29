@@ -5,10 +5,12 @@
 - `<모델>`: 대상 변수만 넣은 메인 결과
 - `<모델>@mv`: 같은 묶음의 변수를 함께 넣은 결과
 - `<모델>@mvshuffle`: 다른 묶음의 변수를 넣은 대조 결과
+- `<모델>@mvpermute`: 같은 묶음의 변수를 시간 순서만 뒤섞어 넣은 대조 결과
 - `<모델>@seed1`: 대상 변수만 넣고 시드만 바꾼 결과. 표본에 따른 흔들림의 크기를 본다
 
 만드는 파일은 `outputs/metrics/multivariate.csv`, `multivariate_datasets.csv`,
-`multivariate_pairs.csv`와 `outputs/reports/multivariate.md`다.
+`multivariate_pairs.csv`, `multivariate_correlation.csv`와
+`outputs/reports/multivariate.md`다.
 
 실행: uv run python -m tsfm_lab.experiments.evaluate_multivariate
 """
@@ -31,6 +33,7 @@ INPUT = {
     "": "대상 변수만",
     "@mv": "같은 묶음의 변수",
     "@mvshuffle": "다른 묶음의 변수",
+    "@mvpermute": "순서를 섞은 변수",
     "@seed1": "대상 변수만 (시드 변경)",
 }
 # (비교하는 실행, 비교 대상, 묶음별로도 나눠 볼지)
@@ -38,6 +41,8 @@ PAIRS = [
     ("@mv", "", True),
     ("@mvshuffle", "", True),
     ("@mv", "@mvshuffle", True),
+    ("@mvpermute", "", True),
+    ("@mv", "@mvpermute", True),
     ("@seed1", "", False),
 ]
 
@@ -104,14 +109,36 @@ def main() -> None:
             table["model"].map(lambda m: labels[m[len(m.partition("@")[0]) :]]),
         )
 
-    # 평가 구간마다 모델에 넣은 변수의 수(대상 변수 포함).
+    # 평가 구간마다 모델에 넣은 변수의 수(대상 변수 포함)와, 넣은 변수가 대상 변수와
+    # 얼마나 함께 움직이는지. 대조 실행이 무엇을 가리는지 읽을 때 필요하다.
     variates = []
+    related = []
+    length = int(cfg["context_length"])
+    kinds = {
+        "같은 묶음의 변수": {},
+        "다른 묶음의 변수": {"shuffle": True},
+        "순서를 섞은 변수": {"permute": True},
+    }
     for d in datasets:
-        companions = load_companions(d, cfg)
-        for window in collect_windows(d, cfg):
-            found = companions.get(window.series.series_id)
-            variates.append(1 + (0 if found is None else found.values.shape[0]))
+        windows = collect_windows(d, cfg)
+        row = {"dataset": d}
+        for kind, options in kinds.items():
+            companions = load_companions(d, cfg, **options)
+            values = []
+            for window in windows:
+                found = companions.get(window.series.series_id)
+                if not options:
+                    variates.append(1 + (0 if found is None else found.values.shape[0]))
+                if found is None:
+                    continue
+                target = window.history(length)
+                for other in found.history(window, length):
+                    if np.std(target) > 0 and np.std(other) > 0:
+                        values.append(abs(np.corrcoef(target, other)[0, 1]))
+            row[kind] = float(np.median(values)) if values else np.nan
+        related.append(row)
     variates = np.asarray(variates)
+    related = pd.DataFrame(related)
 
     scores = {
         m: pd.concat([window_scores(m, d, cfg) for d in datasets], ignore_index=True)
@@ -160,6 +187,9 @@ def main() -> None:
     )
     pairs.to_csv(
         METRIC_DIR / "multivariate_pairs.csv", index=False, float_format="%.6g"
+    )
+    related.to_csv(
+        METRIC_DIR / "multivariate_correlation.csv", index=False, float_format="%.3g"
     )
 
     def ratio(row: pd.Series, metric: str) -> str:
@@ -214,18 +244,31 @@ def main() -> None:
         "",
         wide["rel_wql"][datasets].to_markdown(floatfmt=".3f"),
         "",
+        "## 넣은 변수와 대상 변수의 상관",
+        "",
+        "입력으로 넣은 과거 구간에서 대상 변수와 함께 넣은 변수의 상관계수를 구하고, 그 "
+        "절댓값의 중앙값을 적었다. 값이 변하지 않는 구간은 뺐다. 직선 관계만 재는 값이어서 "
+        "시차가 있는 관계는 잡지 못한다. `다른 묶음의 변수`는 같은 시각의 값을 넣으므로 "
+        "대상 변수와 상관이 있을 수 있다.",
+        "",
+        related.to_markdown(index=False, floatfmt=".2f"),
+        "",
         "## 짝 비교",
         "",
         "비는 `넣은 변수`의 전체 점수를 `비교 대상`의 전체 점수로 나눈 값이다. 1보다 작으면 "
         "`넣은 변수` 쪽이 더 정확하다. 구간은 과제 안에서 평가 구간을 "
         f"{samples}번 다시 뽑아 구한 95% 범위이고, 1을 포함하면 차이가 있다고 말할 수 없다. "
+        "같은 시계열의 평가 구간은 서로 닮아 있어 실제 범위는 이보다 넓을 수 있다. "
         "`평가 구간 수`는 두 실행 모두에서 MASE가 계산되는 구간의 수다.",
         "",
         pair_table(pairs[pairs["group"] == "전체"], "방법").to_markdown(index=False),
         "",
         "## 묶음별 짝 비교",
         "",
-        "같은 비교를 데이터셋별로, 그리고 모델에 넣은 변수의 수(대상 변수 포함)별로 다시 한 것이다.",
+        "같은 비교를 데이터셋별로, 그리고 모델에 넣은 변수의 수(대상 변수 포함)별로 다시 한 것이다. "
+        "범위를 여러 개 냈으므로 그 가운데 몇 개는 차이가 없어도 1을 벗어날 수 있다. "
+        "변수의 수는 데이터셋에 따라 정해지므로, 변수의 수에 따른 차이와 데이터셋에 따른 "
+        "차이를 가를 수 없다.",
         "",
     ]
     for model in runs:

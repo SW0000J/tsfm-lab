@@ -1,5 +1,8 @@
 """동반 변수의 과거를 자르는 계산을 확인한다."""
 
+import subprocess
+import sys
+
 import numpy as np
 import pytest
 
@@ -37,3 +40,36 @@ def test_missing_values_are_filled_and_short_history_is_rejected():
     assert past[0, 2] == 8.0
     with pytest.raises(ValueError):
         Companions(np.arange(10.0)[None, :], -10).history(window, 5)
+
+
+def test_permuted_history_keeps_values_and_breaks_order():
+    window = make_window(40, 30)
+    values = np.arange(40.0)[None, :]
+    plain = Companions(values, 0).history(window, 20)
+    mixed = Companions(values, 0, permute=7).history(window, 20)
+    # 값은 같고 순서만 다르다. 같은 시드와 같은 구간이면 결과가 다시 나온다.
+    assert np.array_equal(np.sort(mixed[0]), plain[0])
+    assert not np.array_equal(mixed[0], plain[0])
+    assert np.array_equal(mixed, Companions(values, 0, permute=7).history(window, 20))
+
+
+def test_memory_limit_rejects_large_allocation():
+    """상한을 건 프로세스에서는 상한보다 큰 할당이 실패해야 한다."""
+    code = (
+        "import numpy as np\n"
+        "from tsfm_lab.common.memory import limit_memory, total_memory\n"
+        "limit_memory(0.02)\n"
+        "try:\n"
+        "    np.ones(int(total_memory() * 0.1) // 8)\n"
+        "    print('ALLOCATED')\n"
+        "except MemoryError:\n"
+        "    print('REJECTED')\n"
+    )
+    done = subprocess.run(
+        [sys.executable, "-c", code],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    assert "REJECTED" in done.stdout, done.stdout + done.stderr[-1000:]

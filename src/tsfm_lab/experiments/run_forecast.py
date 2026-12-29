@@ -50,6 +50,7 @@ PACKAGES = [
     "uni2ts",
     "granite-tsfm",
     "toto-ts",
+    "toto-2",
     "statsforecast",
 ]
 

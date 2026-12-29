@@ -35,6 +35,10 @@ NAMES = {
     "moirai-large": "Moirai 1.1-R (large)",
     "ttm": "TTM r2",
     "toto": "Toto 1.0 (151M)",
+    "toto2": "Toto 2.0 (22M)",
+    "toto2-4m": "Toto 2.0 (4M)",
+    "toto2-313m": "Toto 2.0 (313M)",
+    "toto2-1b": "Toto 2.0 (1B)",
 }
 KIND_LABEL = {"tsfm": "TSFM", "baseline": "베이스라인"}
 # 종류(TSFM/베이스라인)만 색으로 구분한다. 방법의 이름은 축 라벨이 알려 준다.

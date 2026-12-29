@@ -15,6 +15,10 @@ timesfm@ctx2048,timesfm,2048,0.536864,0.334639,tsfm,google/timesfm-2.5-200m-pyto
 timesfm@ctx4096,timesfm,4096,0.519776,0.327875,tsfm,google/timesfm-2.5-200m-pytorch,True,4290,1694.1,394.9,0.517235,0.311619
 toto,toto,512,0.639248,0.419514,tsfm,Datadog/Toto-Open-Base-1.0,True,4290,2691.2,627.3,0.657007,0.414537
 toto@ctx1024,toto,1024,0.573029,0.36842,tsfm,Datadog/Toto-Open-Base-1.0,True,4290,5207.2,1213.8,0.581879,0.358494
+toto2,toto2,512,0.637166,0.405936,tsfm,Datadog/Toto-2.0-22m,True,4290,11.2,2.6,0.657616,0.401214
+toto2@ctx1024,toto2,1024,0.532446,0.340028,tsfm,Datadog/Toto-2.0-22m,True,4290,17.7,4.1,0.535728,0.328144
+toto2@ctx2048,toto2,2048,0.52881,0.339107,tsfm,Datadog/Toto-2.0-22m,True,4290,32.9,7.7,0.533195,0.328201
+toto2@ctx4096,toto2,4096,0.509199,0.336571,tsfm,Datadog/Toto-2.0-22m,True,4290,71.8,16.7,0.510411,0.325585
 auto_theta,auto_theta,2048,0.632652,0.501031,baseline,,True,4290,8490,1979,0.613208,0.45235
 auto_theta@ctx512,auto_theta,512,0.934511,0.658485,baseline,,True,4290,225.3,52.5,0.952861,0.632097
 auto_theta@ctx1024,auto_theta,1024,0.638678,0.487695,baseline,,True,4290,1020.3,237.8,0.617192,0.442143

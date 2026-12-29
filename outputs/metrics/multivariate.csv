@@ -11,3 +11,7 @@ toto@mv,toto,같은 묶음의 변수,0.633834,0.415559,tsfm,Datadog/Toto-Open-Ba
 toto@mvshuffle,toto,다른 묶음의 변수,0.642779,0.421199,tsfm,Datadog/Toto-Open-Base-1.0,True,4290,7585.4,1768.2
 toto@mvpermute,toto,순서를 섞은 변수,0.639566,0.423971,tsfm,Datadog/Toto-Open-Base-1.0,True,4290,8115.2,1891.7
 toto@seed1,toto,대상 변수만 (시드 변경),0.638588,0.421095,tsfm,Datadog/Toto-Open-Base-1.0,True,4290,2652.6,618.3
+toto2,toto2,대상 변수만,0.637166,0.405936,tsfm,Datadog/Toto-2.0-22m,True,4290,11.2,2.6
+toto2@mv,toto2,같은 묶음의 변수,0.607901,0.390186,tsfm,Datadog/Toto-2.0-22m,True,4290,26.4,6.2
+toto2@mvshuffle,toto2,다른 묶음의 변수,0.617908,0.397343,tsfm,Datadog/Toto-2.0-22m,True,4290,26.9,6.3
+toto2@mvpermute,toto2,순서를 섞은 변수,0.616548,0.397607,tsfm,Datadog/Toto-2.0-22m,True,4290,27,6.3

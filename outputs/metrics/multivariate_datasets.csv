@@ -83,3 +83,31 @@ toto@seed1,toto,대상 변수만 (시드 변경),bizitobs_l2c,1,0.286629,0.22050
 toto@seed1,toto,대상 변수만 (시드 변경),bizitobs_service,1,1.26438,0.891685,0.366057
 toto@seed1,toto,대상 변수만 (시드 변경),bizitobs_application,1,2.25308,0.769514,0.500672
 toto@seed1,toto,대상 변수만 (시드 변경),boomlet,32,0.57615,0.54227,0.451115
+toto2,toto2,대상 변수만,huawei_requests,4,0.979806,0.849224,0.699264
+toto2,toto2,대상 변수만,bitbrains_fast_storage,1,0.607474,0.645146,0.392258
+toto2,toto2,대상 변수만,bitbrains_rnd,1,3.65267,0.936427,0.353447
+toto2,toto2,대상 변수만,bizitobs_l2c,1,0.307938,0.236899,0.240365
+toto2,toto2,대상 변수만,bizitobs_service,1,1.35794,0.957665,0.429395
+toto2,toto2,대상 변수만,bizitobs_application,1,2.03453,0.694869,0.416864
+toto2,toto2,대상 변수만,boomlet,32,0.5605,0.527148,0.435455
+toto2@mv,toto2,같은 묶음의 변수,huawei_requests,4,0.926266,0.803352,0.642549
+toto2@mv,toto2,같은 묶음의 변수,bitbrains_fast_storage,1,0.607474,0.645146,0.392258
+toto2@mv,toto2,같은 묶음의 변수,bitbrains_rnd,1,3.65267,0.936427,0.353447
+toto2@mv,toto2,같은 묶음의 변수,bizitobs_l2c,1,0.280483,0.215777,0.220065
+toto2@mv,toto2,같은 묶음의 변수,bizitobs_service,1,1.28187,0.904018,0.409471
+toto2@mv,toto2,같은 묶음의 변수,bizitobs_application,1,1.83013,0.625059,0.400443
+toto2@mv,toto2,같은 묶음의 변수,boomlet,32,0.552596,0.518427,0.428337
+toto2@mvshuffle,toto2,다른 묶음의 변수,huawei_requests,4,0.934966,0.810972,0.646967
+toto2@mvshuffle,toto2,다른 묶음의 변수,bitbrains_fast_storage,1,0.612816,0.65082,0.393933
+toto2@mvshuffle,toto2,다른 묶음의 변수,bitbrains_rnd,1,3.60064,0.923088,0.355918
+toto2@mvshuffle,toto2,다른 묶음의 변수,bizitobs_l2c,1,0.301592,0.232017,0.235384
+toto2@mvshuffle,toto2,다른 묶음의 변수,bizitobs_service,1,1.31561,0.927815,0.41569
+toto2@mvshuffle,toto2,다른 묶음의 변수,bizitobs_application,1,1.8446,0.630001,0.409995
+toto2@mvshuffle,toto2,다른 묶음의 변수,boomlet,32,0.556194,0.520516,0.429714
+toto2@mvpermute,toto2,순서를 섞은 변수,huawei_requests,4,0.977194,0.847001,0.713466
+toto2@mvpermute,toto2,순서를 섞은 변수,bitbrains_fast_storage,1,0.607333,0.644997,0.395165
+toto2@mvpermute,toto2,순서를 섞은 변수,bitbrains_rnd,1,3.58179,0.918256,0.36178
+toto2@mvpermute,toto2,순서를 섞은 변수,bizitobs_l2c,1,0.285955,0.219987,0.225487
+toto2@mvpermute,toto2,순서를 섞은 변수,bizitobs_service,1,1.26346,0.891037,0.406218
+toto2@mvpermute,toto2,순서를 섞은 변수,bizitobs_application,1,1.92276,0.656697,0.38997
+toto2@mvpermute,toto2,순서를 섞은 변수,boomlet,32,0.55926,0.524452,0.431187

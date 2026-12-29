@@ -1,0 +1,6 @@
+{
+  "model": "toto2",
+  "weights": "Datadog/Toto-2.0-22m",
+  "revision": "685e4ae3e2be8d8998025e53dd98e7fdcb296a89",
+  "parameters": 21915584
+}
